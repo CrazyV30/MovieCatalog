@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal, ɵallowSanitizationBypassAndThrow } from '@angular/core';
+import { Component, computed, inject, signal, ɵallowSanitizationBypassAndThrow } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MovieDisplay } from '../Models/MovieDisplay';
 import { AuthService } from '../Services/auth-service';
 import { Comment } from '../Models/Comment';
+import { Session } from '../Models/Session';
+import { finalize } from 'rxjs';
 
 @Component({
   imports: [FormsModule, CommonModule],
@@ -18,14 +20,20 @@ export class OneMoviePage {
   movie = signal<MovieDisplay|undefined>(undefined);
   route = inject(ActivatedRoute);
   httpUrl:string = "https://localhost:7098/api/Movie";
+  sessionUrl:string = "https://localhost:7098/api/Session";
 
   comments = signal<Comment[]>([]);
+  isLoadingSessions = signal<boolean>(true);
+  movieSessions = signal<Session[]>([]);
+
   constructor(private http: HttpClient,private router: Router) {
     const movieId = this.route.snapshot.paramMap.get('id');
     if (movieId) {
       this.http.get<MovieDisplay>(this.httpUrl + '/' + movieId).subscribe((data) => {
         this.movie.set(data as MovieDisplay);
         this.comments.set(data.comments || []);
+        this.movieSessions.set(data.sessions || []);
+        this.isLoadingSessions.set(false);
       });
     }
   }
@@ -103,4 +111,6 @@ export class OneMoviePage {
       });
     }
   }
+
+
 }

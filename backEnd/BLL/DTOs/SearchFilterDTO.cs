@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace BLL.DTOs
+namespace Bll.DTOs
 {
     public class SearchFilterDTO
     {

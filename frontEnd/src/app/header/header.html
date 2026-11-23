@@ -5,7 +5,8 @@
     </a>
 
     <nav class="nav-links">
-      <a routerLink="/" routerLinkActive="active">Каталог</a>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Каталог</a>
+      <a routerLink="/sessions" routerLinkActive="active">Афіша</a>
       @if (authService.currentUser(); as user) {
         <a routerLink="/addMovie" routerLinkActive="active">Додати фільм</a>
       }

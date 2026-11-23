@@ -21,6 +21,8 @@ namespace BLL.MapperProfile
             CreateMap<MovieComment, CommentDTO>().ReverseMap();
             //Filter
             CreateMap<SearchFilter, SearchFilterDTO>().ReverseMap();
+            //Session
+            CreateMap<SessionDTO, MovieSession>().ReverseMap();
         }
     }
 }

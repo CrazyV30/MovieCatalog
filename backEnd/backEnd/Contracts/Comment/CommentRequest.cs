@@ -1,4 +1,4 @@
-﻿namespace backEnd.Contracts
+﻿namespace backEnd.Contracts.Comment
 {
     public class CommentRequest
     {

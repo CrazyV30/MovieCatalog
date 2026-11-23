@@ -18,13 +18,17 @@ namespace Dll.Repository
         public async Task<List<Movie>> GetAll() => await _context.Movies.ToListAsync();
 
         public async Task<Movie?> GetByName(string name) => await _context.Movies.FirstOrDefaultAsync(m => string.Equals(m.Title.ToLower(), name.ToLower()));
-        public async Task<Movie?> GetById(int id) => await _context.Movies.Include(m => m.Comments).FirstOrDefaultAsync(m => m.Id == id);
+        public async Task<Movie?> GetById(int id) => await _context.Movies.Include(m => m.Comments).Include(m=>m.Sessions).FirstOrDefaultAsync(m => m.Id == id);
         public async Task<List<Movie>> SearchBCondition(Expression<Func<Movie, bool>> predicat) => await _context.Movies.Where(predicat).ToListAsync();
 
-        public bool Remove(Movie entity)
+        public async Task<bool> Remove(Movie entity)
         {
-            _context.Movies.Remove(entity);
-            return true;
+            if (await ExistId(entity.Id))
+            {
+                _context.Movies.Remove(entity);
+                return true;
+            }
+            return false;
         }
 
         public async Task<bool> Update(Movie entity)

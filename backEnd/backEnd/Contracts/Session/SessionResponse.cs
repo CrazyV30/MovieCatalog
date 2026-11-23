@@ -1,6 +1,6 @@
 ﻿using Domain.Models;
 
-namespace backEnd.Contracts
+namespace backEnd.Contracts.Session
 {
     public class SessionResponse
     {

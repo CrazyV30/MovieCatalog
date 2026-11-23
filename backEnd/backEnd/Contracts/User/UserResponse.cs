@@ -1,4 +1,4 @@
-﻿namespace backEnd.Contracts
+﻿namespace backEnd.Contracts.User
 {
     public class UserResponse
     {

@@ -28,15 +28,19 @@ namespace backEnd
             builder.Services.AddTransient<UserService>();
             builder.Services.AddTransient<MovieService>();
             builder.Services.AddTransient<CommentService>();
+            builder.Services.AddTransient<SessionService>();
+
             builder.Services.AddTransient<UserRepository>();
             builder.Services.AddTransient<MovieRepository>();
             builder.Services.AddTransient<CommentRepository>();
+            builder.Services.AddTransient<SessionRepository>();
 
 
             builder.Services.AddValidatorsFromAssemblyContaining<MovieRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<MovieUpdateRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<RegisterValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<CommentRequestValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<SessionRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<FilterValidator>();
 
             builder.Services.AddAutoMapper(opt => {

@@ -1,4 +1,4 @@
-﻿using backEnd.Contracts;
+﻿using backEnd.Contracts.Comment;
 using FluentValidation;
 
 namespace backEnd.Validators

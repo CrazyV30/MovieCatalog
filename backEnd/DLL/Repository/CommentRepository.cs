@@ -23,10 +23,14 @@ namespace DLL.Repository
 
         public async Task<MovieComment?> GetById(int id) => await _context.Comments.FirstOrDefaultAsync(c => c.Id == id);
 
-        public bool Remove(MovieComment entity)
+        public async Task<bool> Remove(MovieComment entity)
         {
-            _context.Comments.Remove(entity);
-            return true;
+            if (await ExistId(entity.Id))
+            {
+                _context.Comments.Remove(entity);
+                return true;
+            }
+            return false;
         }
 
         public async Task SaveChangesAsync() => await _context.SaveChangesAsync();

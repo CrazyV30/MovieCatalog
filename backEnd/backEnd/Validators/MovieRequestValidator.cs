@@ -1,4 +1,4 @@
-﻿using backEnd.Contracts;
+﻿using backEnd.Contracts.Movie;
 using FluentValidation;
 
 namespace backEnd.Validators

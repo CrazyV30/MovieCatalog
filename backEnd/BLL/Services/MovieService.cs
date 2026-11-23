@@ -22,6 +22,7 @@ namespace Bll.Services
             if (movie == null) return null;
             var dto = _mapper.Map<MovieDTO>(movie);
             dto.Comments = movie.Comments.Select(c => _mapper.Map<CommentDTO>(c)).ToList();
+            dto.Sessions = movie.Sessions.Select(c => _mapper.Map<SessionDTO>(c)).ToList();
             return dto;
         }
         public async Task<bool> AddMovie(MovieDTO movieDTO)

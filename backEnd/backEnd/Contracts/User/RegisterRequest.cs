@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace backEnd.Contracts
+namespace backEnd.Contracts.User
 {
     public class RegisterRequest
     {

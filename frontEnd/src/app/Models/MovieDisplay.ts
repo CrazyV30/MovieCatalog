@@ -1,4 +1,5 @@
 import { Comment } from "./Comment";
+import { Session } from "./Session";
 
 export interface MovieDisplay {
     id: number;
@@ -12,4 +13,5 @@ export interface MovieDisplay {
     genre:string;
     country:string;
     comments:Comment[];
+    sessions:Session[];
 }

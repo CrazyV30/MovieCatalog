@@ -1,4 +1,5 @@
 ﻿using Bll.DTOs;
+using BLL.DTOs;
 
 namespace Bll.DTOs
 {
@@ -15,5 +16,7 @@ namespace Bll.DTOs
         public string Genre { get; set; } = string.Empty;
         public string Country { get; set; } = string.Empty;
         public List<CommentDTO> Comments { get; set; }
+        public List<SessionDTO> Sessions { get; set; }
+
     }
 }

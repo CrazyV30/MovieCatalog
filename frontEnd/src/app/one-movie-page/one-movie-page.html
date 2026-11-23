@@ -41,6 +41,28 @@
       </div>
     </div>
   </div>
+  <div class="movie-sessions-section">
+  <h3>Найближчі сеанси</h3>
+
+  @if (isLoadingSessions()) {
+    <p class="muted-text">Завантаження сеансів...</p>
+  } @else if (movieSessions().length === 0) {
+    <p class="muted-text">Наразі майбутніх сеансів для цього фільму немає.</p>
+  } @else {
+    <div class="mini-sessions-grid">
+      @for (s of movieSessions(); track s.id) {
+        <div class="mini-session-card">
+          <div class="mini-time">{{ s.startsAt | date:'dd.MM • HH:mm' }}</div>
+          <div class="mini-hall">{{ s.hallName }}</div>
+          <div class="mini-footer">
+            <span>{{ s.price }} грн</span>
+            <span>Місць: {{ s.availableSeats }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
   <div class="comments-section">
     <h3>Коментарі ({{ comments()?.length }})</h3>
 
@@ -84,7 +106,7 @@
             </span>
             
             <div class="comment-header-right">
-              <span class="comment-date">{{ comment.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+              <span class="comment-date">{{ comment.createdAt | date:'dd.MM.yyyy' }}</span>
               
               <!-- Кнопки дій ТІЛЬКИ для автора коментаря -->
               @if (isMyComment(comment.authorName) && !comment.isEditing) {

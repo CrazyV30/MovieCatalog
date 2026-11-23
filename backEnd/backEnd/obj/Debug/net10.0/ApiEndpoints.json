@@ -9,7 +9,7 @@
     "Parameters": [],
     "ReturnTypes": [
       {
-        "Type": "System.Collections.Generic.List\u00601[[backEnd.Contracts.CommentResponse, backEnd, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "Type": "System.Collections.Generic.List\u00601[[backEnd.Contracts.Comment.CommentResponse, backEnd, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -29,7 +29,7 @@
     "Parameters": [
       {
         "Name": "request",
-        "Type": "backEnd.Contracts.CommentRequest",
+        "Type": "backEnd.Contracts.Comment.CommentRequest",
         "IsRequired": true
       }
     ],
@@ -131,7 +131,7 @@
       },
       {
         "Name": "request",
-        "Type": "backEnd.Contracts.CommentRequest",
+        "Type": "backEnd.Contracts.Comment.CommentRequest",
         "IsRequired": true
       }
     ],
@@ -171,7 +171,7 @@
     "Parameters": [],
     "ReturnTypes": [
       {
-        "Type": "System.Collections.Generic.List\u00601[[backEnd.Contracts.MovieResponse, backEnd, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "Type": "System.Collections.Generic.List\u00601[[backEnd.Contracts.Movie.MovieResponse, backEnd, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -191,7 +191,7 @@
     "Parameters": [
       {
         "Name": "movieRequest",
-        "Type": "backEnd.Contracts.CreateMovieRequest",
+        "Type": "backEnd.Contracts.Movie.CreateMovieRequest",
         "IsRequired": true
       }
     ],
@@ -228,7 +228,7 @@
     ],
     "ReturnTypes": [
       {
-        "Type": "backEnd.Contracts.MovieResponse",
+        "Type": "backEnd.Contracts.Movie.MovieResponse",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -293,7 +293,7 @@
       },
       {
         "Name": "movieDTO",
-        "Type": "backEnd.Contracts.UpdateMovieRequest",
+        "Type": "backEnd.Contracts.Movie.UpdateMovieRequest",
         "IsRequired": true
       }
     ],
@@ -339,7 +339,7 @@
     ],
     "ReturnTypes": [
       {
-        "Type": "backEnd.Contracts.MovieResponse",
+        "Type": "backEnd.Contracts.Movie.MovieResponse",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -399,7 +399,7 @@
     ],
     "ReturnTypes": [
       {
-        "Type": "System.Collections.Generic.List\u00601[[backEnd.Contracts.MovieResponse, backEnd, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "Type": "System.Collections.Generic.List\u00601[[backEnd.Contracts.Movie.MovieResponse, backEnd, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -419,6 +419,179 @@
     ]
   },
   {
+    "ContainingType": "backEnd.Controllers.SessionController",
+    "Method": "GetAllSessions",
+    "RelativePath": "api/Session",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "filterDate",
+        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "filterMaxPrice",
+        "Type": "System.Nullable\u00601[[System.Decimal, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[backEnd.Contracts.Session.SessionResponse, backEnd, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "backEnd.Controllers.SessionController",
+    "Method": "AddSession",
+    "RelativePath": "api/Session",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "entity",
+        "Type": "backEnd.Contracts.Session.SessionRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 400
+      }
+    ]
+  },
+  {
+    "ContainingType": "backEnd.Controllers.SessionController",
+    "Method": "GetSessionById",
+    "RelativePath": "api/Session/{id}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "backEnd.Contracts.Session.SessionResponse",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 404
+      }
+    ]
+  },
+  {
+    "ContainingType": "backEnd.Controllers.SessionController",
+    "Method": "UpdateSession",
+    "RelativePath": "api/Session/{id}",
+    "HttpMethod": "PUT",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "entity",
+        "Type": "backEnd.Contracts.Session.SessionRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 400
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 404
+      }
+    ]
+  },
+  {
+    "ContainingType": "backEnd.Controllers.SessionController",
+    "Method": "DeleteSession",
+    "RelativePath": "api/Session/{id}",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 204
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 404
+      }
+    ]
+  },
+  {
     "ContainingType": "backEnd.Controllers.UserController",
     "Method": "GetUserByLogin",
     "RelativePath": "api/User/{login}",
@@ -434,7 +607,7 @@
     ],
     "ReturnTypes": [
       {
-        "Type": "backEnd.Contracts.UserResponse",
+        "Type": "backEnd.Contracts.User.UserResponse",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -463,7 +636,7 @@
     "Parameters": [
       {
         "Name": "userLogin",
-        "Type": "backEnd.Contracts.LoginRequest",
+        "Type": "backEnd.Contracts.User.LoginRequest",
         "IsRequired": true
       }
     ],
@@ -494,7 +667,7 @@
     "Parameters": [
       {
         "Name": "userRegister",
-        "Type": "backEnd.Contracts.RegisterRequest",
+        "Type": "backEnd.Contracts.User.RegisterRequest",
         "IsRequired": true
       }
     ],

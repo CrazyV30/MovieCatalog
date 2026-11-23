@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using backEnd.Contracts;
+using backEnd.Contracts.Comment;
 using Bll.DTOs;
 using BLL.Services;
 using Domain.Models;

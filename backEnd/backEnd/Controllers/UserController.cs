@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using backEnd.Contracts;
+using backEnd.Contracts.User;
 using Bll.DTOs;
 using Bll.Services;
 using FluentValidation;

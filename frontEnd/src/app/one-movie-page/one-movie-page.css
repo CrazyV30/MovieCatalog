@@ -176,6 +176,72 @@
   padding: 5px 12px;
   font-size: 0.85rem;
 }
+
+.movie-sessions-section {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid #2e2e33;
+}
+
+.movie-sessions-section h3 {
+  margin: 0 0 16px 0;
+  font-size: 18px;
+  color: #ffffff;
+}
+
+.muted-text {
+  color: #a1a1aa;
+  font-size: 14px;
+}
+
+.mini-sessions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.mini-session-card {
+  background-color: #1c1c1e;
+  border: 1px solid #333338;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.mini-session-card:hover {
+  border-color: #c084fc;
+  transform: translateY(-2px);
+}
+
+.mini-time {
+  font-size: 16px;
+  font-weight: 700;
+  color: #c084fc;
+}
+
+.mini-hall {
+  font-size: 13.5px;
+  color: #e4e4e7;
+}
+
+.mini-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #2a2a2f;
+  font-size: 13px;
+  color: #a1a1aa;
+}
+
+.mini-footer span:first-child {
+  font-weight: 600;
+  color: #ffffff;
+}
 @media (max-width: 768px) {
   .movie-details-card {
     flex-direction: column;

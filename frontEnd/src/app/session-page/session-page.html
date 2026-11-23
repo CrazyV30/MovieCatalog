@@ -1,0 +1,283 @@
+<div class="afisha-container">
+  <!-- Заголовок та кнопка відкриття панелі керування для авторизованих -->
+  <div class="afisha-header">
+    <div>
+      <h1>Афіша кінотеатру</h1>
+      <p class="subtitle">Розклад найближчих сеансів</p>
+    </div>
+
+    @if (authService.currentUser()) {
+      <button type="button" class="btn btn-primary" (click)="openCreateForm()">
+        + Додати сеанс
+      </button>
+    }
+  </div>
+
+  <!-- Сповіщення про результат операції або помилку -->
+  @if (statusMessage()) {
+    <div class="alert alert-success">
+      <span>✔ {{ statusMessage() }}</span>
+      <button type="button" class="btn-close-alert" (click)="statusMessage.set(null)">✕</button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-error">
+      <span>⚠ {{ errorMessage() }}</span>
+      <button type="button" class="btn-close-alert" (click)="errorMessage.set(null)">✕</button>
+    </div>
+  }
+
+  <!-- Панель керування (Створення / Редагування сеансу) -->
+  @if (authService.currentUser() && isFormVisible()) {
+    <div class="admin-panel-card">
+      <h3>{{ editingSessionId() ? 'Редагування сеансу' : 'Новий сеанс' }}</h3>
+
+      <form #sessionForm="ngForm" (ngSubmit)="saveSession(sessionForm)" class="session-form" novalidate>
+        <div class="form-row">
+          <!-- 1. Вибір фільму (MovieId) -->
+          <div class="form-group">
+            <label for="movieId">Фільм:</label>
+            <select
+              id="movieId"
+              name="movieId"
+              [(ngModel)]="formModel.MovieId"
+              #movieInput="ngModel"
+              required>
+              <option [ngValue]="null" disabled>Оберіть фільм зі списку...</option>
+              @for (m of availableMovies(); track m.id) {
+                <option [ngValue]="m.id">{{ m.title }}</option>
+              }
+            </select>
+
+            @if (movieInput.invalid && (movieInput.dirty || movieInput.touched)) {
+              <span class="field-error">Оберіть фільм зі списку (ID фільму має бути більшим за 0).</span>
+            }
+            @if (serverFieldErrors()['MovieId']) {
+              <span class="field-error">{{ serverFieldErrors()['MovieId'] }}</span>
+            }
+          </div>
+
+          <!-- 5. Дата та час початку (StartsAt) -->
+          <div class="form-group">
+            <label for="startsAt">Дата та час початку (за Києвом):</label>
+            <input
+              id="startsAt"
+              type="datetime-local"
+              name="startsAt"
+              [(ngModel)]="formModel.StartsAt"
+              #startsAtInput="ngModel"
+              required
+            />
+
+            @if (startsAtInput.invalid && (startsAtInput.dirty || startsAtInput.touched)) {
+              @if (startsAtInput.errors?.['required']) {
+                <span class="field-error">Дата та час початку сеансу є обов'язковими.</span>
+              }
+            }
+            @if (formModel.StartsAt && !isKyivFuture(formModel.StartsAt)) {
+              <span class="field-error">Час початку сеансу має бути в майбутньому (за київським часом, Europe/Kyiv).</span>
+            }
+            @if (serverFieldErrors()['StartsAt']) {
+              <span class="field-error">{{ serverFieldErrors()['StartsAt'] }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <!-- 2. Назва залу (HallName) -->
+          <div class="form-group">
+            <label for="hallName">Зал:</label>
+            <input
+              id="hallName"
+              type="text"
+              name="hallName"
+              [(ngModel)]="formModel.HallName"
+              #hallInput="ngModel"
+              maxlength="100"
+              placeholder="Наприклад: Зал 1 (IMAX)"
+              required
+            />
+
+            @if (hallInput.invalid && (hallInput.dirty || hallInput.touched)) {
+              @if (hallInput.errors?.['required']) {
+                <span class="field-error">Назва залу є обов'язковою.</span>
+              }
+              @if (hallInput.errors?.['maxlength']) {
+                <span class="field-error">Назва залу не може перевищувати 100 символів.</span>
+              }
+            }
+            @if (serverFieldErrors()['HallName']) {
+              <span class="field-error">{{ serverFieldErrors()['HallName'] }}</span>
+            }
+          </div>
+
+          <!-- 3. Ціна (Price) -->
+          <div class="form-group">
+            <label for="price">Ціна квитка (грн):</label>
+            <input
+              id="price"
+              type="number"
+              name="price"
+              min="0"
+              [(ngModel)]="formModel.Price"
+              #priceInput="ngModel"
+              placeholder="180"
+              required
+            />
+
+            @if (priceInput.invalid && (priceInput.dirty || priceInput.touched)) {
+              @if (priceInput.errors?.['required']) {
+                <span class="field-error">Вкажіть ціну квитка.</span>
+              }
+              @if (priceInput.errors?.['min']) {
+                <span class="field-error">Ціна не може бути від'ємною.</span>
+              }
+            }
+            @if (serverFieldErrors()['Price']) {
+              <span class="field-error">{{ serverFieldErrors()['Price'] }}</span>
+            }
+          </div>
+
+          <!-- 4. Кількість місць (AvailableSeats) -->
+          <div class="form-group">
+            <label for="availableSeats">Кількість місць:</label>
+            <input
+              id="availableSeats"
+              type="number"
+              name="availableSeats"
+              min="0"
+              [(ngModel)]="formModel.AvailableSeats"
+              #seatsInput="ngModel"
+              placeholder="120"
+              required
+            />
+
+            @if (seatsInput.invalid && (seatsInput.dirty || seatsInput.touched)) {
+              @if (seatsInput.errors?.['required']) {
+                <span class="field-error">Вкажіть кількість доступних місць.</span>
+              }
+              @if (seatsInput.errors?.['min']) {
+                <span class="field-error">Кількість доступних місць не може бути від'ємною.</span>
+              }
+            }
+            @if (serverFieldErrors()['AvailableSeats']) {
+              <span class="field-error">{{ serverFieldErrors()['AvailableSeats'] }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeForm()">
+            Скасувати
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="sessionForm.invalid || isSubmitting() || !isKyivFuture(formModel.StartsAt)">
+            {{ isSubmitting() ? 'Збереження...' : (editingSessionId() ? 'Оновити сеанс' : 'Створити сеанс') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Панель фільтрів -->
+<div class="filters-bar">
+  <div class="filter-group">
+    <label for="filterDate">Дата сеансу:</label>
+    <input
+      id="filterDate"
+      type="date"
+      [ngModel]="filterDate()"
+      (ngModelChange)="filterDate.set($event); onFilterChange()"
+    />
+  </div>
+
+  <div class="filter-group">
+    <label for="filterMaxPrice">Максимальна ціна (грн):</label>
+    <input
+      id="filterMaxPrice"
+      type="number"
+      min="0"
+      placeholder="Наприклад: 250"
+      [ngModel]="filterMaxPrice()"
+      (ngModelChange)="filterMaxPrice.set($event); onFilterChange()"
+    />
+  </div>
+
+  @if (filterDate() || filterMaxPrice() !== null) {
+    <button type="button" class="btn btn-reset" (click)="resetFilters()">
+      Скинути фільтри ✕
+    </button>
+  }
+
+  <div class="sort-badge">
+    ↑ Від найближчого сеансу
+  </div>
+</div>
+
+<!-- Список сеансів -->
+@if (isLoading()) {
+  <div class="state-box">
+    <div class="spinner"></div>
+    <p>Завантаження розкладу сеансів...</p>
+  </div>
+} @else if (sortedSessions().length === 0) {
+  <div class="state-box">
+    <p>За обраними критеріями сеансів не знайдено.</p>
+  </div>
+} @else {
+    <div class="sessions-list">
+      @for (session of sortedSessions(); track session.id) {
+        <div class="session-card">
+          <!-- Дата та час -->
+          <div class="session-datetime">
+            <span class="session-time">{{ session.startsAt | date:'HH:mm' }}</span>
+            <span class="session-date">{{ session.startsAt | date:'dd.MM.yyyy' }}</span>
+          </div>
+
+          <!-- Назва фільму та зал -->
+          <div class="session-main">
+            <h3 class="session-movie-title">{{ session.movieTitle }}</h3>
+            <span class="badge-hall">📍 {{ session.hallName }}</span>
+          </div>
+
+          <!-- Ціна та кількість місць -->
+          <div class="session-meta">
+            <div class="meta-item">
+              <span class="meta-label">Ціна</span>
+              <span class="meta-value price-value">{{ session.price }} грн</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Вільних місць</span>
+              <span class="meta-value" [class.low-seats]="session.availableSeats <= 10">
+                {{ session.availableSeats }} шт.
+              </span>
+            </div>
+          </div>
+
+          <!-- Керування сеансом (для авторизованих) -->
+          @if (authService.currentUser()) {
+            <div class="session-actions">
+              <button
+                type="button"
+                class="btn-icon btn-edit"
+                title="Редагувати сеанс"
+                (click)="openEditForm(session)">
+                ✎
+              </button>
+              <button
+                type="button"
+                class="btn-icon btn-delete"
+                title="Видалити сеанс"
+                (click)="deleteSession(session.id)">
+                ✕
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

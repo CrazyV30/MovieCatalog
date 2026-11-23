@@ -1,5 +1,9 @@
 ﻿using AutoMapper;
 using backEnd.Contracts;
+using backEnd.Contracts.Comment;
+using backEnd.Contracts.Movie;
+using backEnd.Contracts.Session;
+using backEnd.Contracts.User;
 using Bll.DTOs;
 using BLL.DTOs;
 
@@ -21,6 +25,9 @@ namespace backEnd.MapperProfile
             CreateMap<CommentDTO, CommentRequest>().ReverseMap();
             //Filter
             CreateMap<SearchFilterContract, SearchFilterDTO>().ReverseMap();
+            //Session
+            CreateMap<SessionDTO, SessionResponse>().ForMember(dest => dest.MovieTitle, opt => opt.MapFrom(src => src.Movie.Title));
+            CreateMap<SessionDTO, SessionRequest>().ReverseMap();
 
         }
     }

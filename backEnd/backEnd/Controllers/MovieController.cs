@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using backEnd.Contracts;
+using backEnd.Contracts.Comment;
+using backEnd.Contracts.Movie;
+using backEnd.Contracts.Session;
 using Bll.DTOs;
 using Bll.Services;
-using BLL.DTOs;
 using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -40,6 +42,7 @@ namespace backEnd.Controllers
             if (movie == null) return NotFound();
             var res = _mapper.Map<MovieResponse>(movie);
             res.Comments = movie.Comments.Count > 0 ? movie.Comments.Select(c => _mapper.Map<CommentResponse>(c)).ToList() : new List<CommentResponse>();
+            res.Sessions = movie.Sessions.Count > 0 ? movie.Sessions.Select(c => _mapper.Map<SessionResponse>(c)).ToList() : new List<SessionResponse>();
             return Ok(res);
         }
         [HttpPost]
@@ -59,6 +62,7 @@ namespace backEnd.Controllers
         {
             var movie = await _movieService.GetMovieById(id);
             if (movie == null) return NotFound();
+            if (movie.Sessions.Count > 0) return BadRequest("There are some sessions for this movie");
             await _movieService.DeleteMovie(movie);
             return NoContent();
         }
@@ -71,7 +75,7 @@ namespace backEnd.Controllers
         {
             var res = _validatorUpdate.Validate(movieDTO);
             if (!res.IsValid) return BadRequest(res.Errors);
-            if ((await _movieService.GetMovieById(id)) == null) return NotFound();
+            if ((await _movieService.GetMovieById(id)) == null) return NotFound("Фільм не знайдено");
             await _movieService.UpdateMovie(_mapper.Map<MovieDTO>(movieDTO));
             return NoContent();
         }
