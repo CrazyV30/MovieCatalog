@@ -70,7 +70,7 @@
     @if (authService.currentUser(); as user) {
       <form #commentForm="ngForm" (ngSubmit)="onAddComment(commentForm, movie()!.id)" class="comment-form">
         <div class="form-group">
-          <label for="commentText">Залишити коментар як <strong>{{ user.username }}</strong>:</label>
+          <label for="commentText">Залишити коментар як <strong>{{ user.userName }}</strong>:</label>
           <textarea 
             id="commentText" 
             name="commentText" 

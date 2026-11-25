@@ -15,14 +15,13 @@ namespace backEnd.Controllers
         [HttpPost("login")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<UserResponse>> Login([FromBody]IdentityLoginRequest userLogin)
+        public async Task<ActionResult> Login([FromBody]IdentityLoginRequest userLogin)
         {
             var validate = await _validatorLogin.ValidateAsync(userLogin);
             if (!validate.IsValid) return BadRequest(validate.Errors);
             var res = await _userService.ValidateUserCredentialsAsync(_mapper.Map<UserLoginDTO>(userLogin));
             if (!res) return BadRequest("Login or Password is uncorrect");
-            var user = await _userService.GetUserByEmail(userLogin.Email);
-            return Ok(_mapper.Map<UserResponse>(user));
+            return Ok(new { res="Logining successfully"});
         }
         [HttpPost("register")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -34,6 +33,12 @@ namespace backEnd.Controllers
             var result = await _userService.RegisterUserAsync(_mapper.Map<UserRegisterDTO>(userRegister));
             if (result.Success) return Ok();
             return BadRequest(result.Errors);
+        }
+        [HttpGet("{email}")]
+        public async Task<ActionResult<UserResponse>> GetUserByEmail([FromRoute] string email)
+        {
+            var user = await _userService.GetUserByEmail(email);
+            return Ok(_mapper.Map<UserResponse>(user));
         }
     }
 }

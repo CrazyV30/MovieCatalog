@@ -18,12 +18,13 @@ export class RegisterPage {
     private toastr: ToastrService
   ) {}
   userData = {
+    UserName: '',
     Email: '',
+    City: '',
+    FavoriteGenre: '',
     Password: '',
-    ConfirmPassword: '',
-    Username: '',
-    Surname: ''
-  }
+    ConfirmPassword: ''
+  };
   onRegister(form: any) {
     if (form.valid) {
       console.log('Registering user:', form.value);
