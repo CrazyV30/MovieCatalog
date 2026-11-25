@@ -25,12 +25,27 @@ namespace backEnd
 
             builder.Services.AddDbContext<AppDbContext>(op => op.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            builder.Services.AddIdentityCore<User>(options =>
+            {
+                //Password settings
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequiredLength = 6;
+
+                //User settings
+                options.Lockout.AllowedForNewUsers = true;
+                options.SignIn.RequireConfirmedEmail = false;
+                options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.@";
+            }).AddEntityFrameworkStores<AppDbContext>();
+
+
             builder.Services.AddTransient<UserService>();
             builder.Services.AddTransient<MovieService>();
             builder.Services.AddTransient<CommentService>();
             builder.Services.AddTransient<SessionService>();
 
-            builder.Services.AddTransient<UserRepository>();
             builder.Services.AddTransient<MovieRepository>();
             builder.Services.AddTransient<CommentRepository>();
             builder.Services.AddTransient<SessionRepository>();
@@ -38,7 +53,8 @@ namespace backEnd
 
             builder.Services.AddValidatorsFromAssemblyContaining<MovieRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<MovieUpdateRequestValidator>();
-            builder.Services.AddValidatorsFromAssemblyContaining<RegisterValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<IdentityRegisterRequestValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<IdentityLoginRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<CommentRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<SessionRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<FilterValidator>();

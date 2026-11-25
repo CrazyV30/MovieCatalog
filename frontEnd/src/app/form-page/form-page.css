@@ -1,9 +1,16 @@
 .auth-card{
   padding: 2rem;
+  width: 40%;
+  justify-self: center;
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+@media (max-width:1020px) {
+  .auth-card{
+    width: 100%;
+  }
 }

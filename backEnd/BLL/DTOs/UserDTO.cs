@@ -2,9 +2,10 @@
 {
     public class UserDTO
     {
-        public string Email { get; set; } = string.Empty;
-        public string Username { get; set; } = string.Empty;
-        public string Surname { get; set; } = string.Empty;
+        public string Id { get; set; } = string.Empty;
+        public string UserName { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
+        public string FavoriteGenre { get; set; } = string.Empty;
 
     }
 }

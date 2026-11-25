@@ -11,3 +11,4 @@ D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\Domain\obj\Debug\net10.
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\Domain\obj\Debug\net10.0\Domain.pdb
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\Domain\obj\Debug\net10.0\ref\Domain.dll
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\Domain\obj\Debug\net10.0\Domain.csproj.Up2Date
+D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\Domain\obj\Debug\net10.0\Domain.csproj.AssemblyReference.cache

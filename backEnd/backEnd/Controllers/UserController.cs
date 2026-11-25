@@ -10,34 +10,30 @@ namespace backEnd.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UserController(UserService _userService, IValidator<RegisterRequest> _validator, IMapper _mapper) : ControllerBase
+    public class UserController(UserService _userService, IValidator<IdentityRegisterRequest> _validator, IValidator<IdentityLoginRequest> _validatorLogin, IMapper _mapper) : ControllerBase
     {
         [HttpPost("login")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult> Login([FromBody]LoginRequest userLogin)
+        public async Task<ActionResult<UserResponse>> Login([FromBody]IdentityLoginRequest userLogin)
         {
-            if (await _userService.Login(userLogin.Email, userLogin.Password)) return Ok();
-            return BadRequest("Login or Password is uncorrect");
+            var validate = await _validatorLogin.ValidateAsync(userLogin);
+            if (!validate.IsValid) return BadRequest(validate.Errors);
+            var res = await _userService.ValidateUserCredentialsAsync(_mapper.Map<UserLoginDTO>(userLogin));
+            if (!res) return BadRequest("Login or Password is uncorrect");
+            var user = await _userService.GetUserByEmail(userLogin.Email);
+            return Ok(_mapper.Map<UserResponse>(user));
         }
         [HttpPost("register")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult> Register([FromBody] RegisterRequest userRegister)
+        public async Task<ActionResult> Register([FromBody] IdentityRegisterRequest userRegister)
         {
             var res = _validator.Validate(userRegister);
             if (!res.IsValid) return BadRequest(res.Errors);
-            await _userService.Register(_mapper.Map<UserRegisterDTO>(userRegister));
-            return Ok();
-        }
-        [HttpGet("{login}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<UserResponse>> GetUserByLogin([FromRoute] string login)
-        {
-            var user = await _userService.GetUserByLogin(login);
-            if (user == null) return NotFound("Not found");
-            return Ok(_mapper.Map<UserResponse>(user));
+            var result = await _userService.RegisterUserAsync(_mapper.Map<UserRegisterDTO>(userRegister));
+            if (result.Success) return Ok();
+            return BadRequest(result.Errors);
         }
     }
 }

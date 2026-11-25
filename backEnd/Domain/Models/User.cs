@@ -1,11 +1,10 @@
-﻿namespace Domain.Models
+﻿using Microsoft.AspNetCore.Identity;
+
+namespace Domain.Models
 {
-    public class User
+    public class User:IdentityUser
     {
-        public int Id { get; set; }
-        public string Email { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-        public string Username { get; set; } = string.Empty;
-        public string Surname { get; set; } = string.Empty;
+        public string City { get; set; } = string.Empty;
+        public string FavoriteGenre { get; set; } = string.Empty;
     }
 }
