@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { UserLogin } from '../Models/UserLogin';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../Services/auth-service';
+import { environment } from '../environment';
 @Component({
   imports: [FormsModule],
   selector: 'app-form-page',
@@ -12,7 +13,7 @@ import { AuthService } from '../Services/auth-service';
   templateUrl: './form-page.html',
 })
 export class FormPage {
-  _httpUrl:string = "https://localhost:7098/api/User";
+  _httpUrl:string = `${environment.apiUrl}/api/User`;
   authService = inject(AuthService);
   constructor(
     private http: HttpClient, 

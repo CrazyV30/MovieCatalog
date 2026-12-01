@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
+import { environment } from '../environment';
 @Component({
   imports: [FormsModule],
   selector: 'app-adding-movie-page',
@@ -10,7 +11,7 @@ import { ToastrService } from 'ngx-toastr';
   templateUrl: './adding-movie-page.html',
 })
 export class AddingMoviePage {
-  _httpUrl:string = "https://localhost:7098/api/Movie";
+  _httpUrl:string = `${environment.apiUrl}/api/Movie`;
   movieData = {
     Title: '',
     Description: '',

@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MovieUpdate } from '../Models/MovieUpdate';
 import { MovieDisplay } from '../Models/MovieDisplay';
+import { environment } from '../environment';
 
 @Component({
   imports: [FormsModule, CommonModule],
@@ -16,7 +17,7 @@ export class EditPage {
   currentYear = new Date().getFullYear();
   serverError = signal<string | null>(null);
   movie = signal<MovieDisplay|undefined>(undefined);
-  httpUrl:string = "https://localhost:7098/api/Movie";
+  httpUrl:string = `${environment.apiUrl}/api/Movie`;
   constructor(private http: HttpClient, private router: Router, private route: ActivatedRoute) { }
   ngOnInit(){
     const movieId = this.route.snapshot.paramMap.get('id');

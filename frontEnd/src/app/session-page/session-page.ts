@@ -7,6 +7,7 @@ import { Session } from '../Models/Session';
 import { MovieDisplay } from '../Models/MovieDisplay';
 import { SessionFormModel } from '../Models/SessionPost';
 import { finalize } from 'rxjs';
+import { environment } from '../environment';
 
 @Component({
   imports: [DatePipe, FormsModule],
@@ -18,8 +19,8 @@ export class SessionPage {
   private http = inject(HttpClient);
   authService = inject(AuthService);
 
-  private readonly sessionUrl = 'https://localhost:7098/api/Session';
-  private readonly movieUrl = 'https://localhost:7098/api/Movie';
+  private readonly sessionUrl = `${environment.apiUrl}/api/Session`;
+  private readonly movieUrl = `${environment.apiUrl}/api/Movie`;
 
   sessions = signal<Session[]>([]);
   availableMovies = signal<MovieDisplay[]>([]);

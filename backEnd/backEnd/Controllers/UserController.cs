@@ -10,18 +10,18 @@ namespace backEnd.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UserController(UserService _userService, IValidator<IdentityRegisterRequest> _validator, IValidator<IdentityLoginRequest> _validatorLogin, IMapper _mapper) : ControllerBase
+    public class UserController(IdentityAuthService _userService, IValidator<IdentityRegisterRequest> _validator, IValidator<IdentityLoginRequest> _validatorLogin, IMapper _mapper) : ControllerBase
     {
         [HttpPost("login")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult> Login([FromBody]IdentityLoginRequest userLogin)
+        public async Task<ActionResult<LoginResponse>> Login([FromBody]IdentityLoginRequest userLogin)
         {
             var validate = await _validatorLogin.ValidateAsync(userLogin);
             if (!validate.IsValid) return BadRequest(validate.Errors);
-            var res = await _userService.ValidateUserCredentialsAsync(_mapper.Map<UserLoginDTO>(userLogin));
-            if (!res) return BadRequest("Login or Password is uncorrect");
-            return Ok(new { res="Logining successfully"});
+            var response = await _userService.LoginAsync(_mapper.Map<UserLoginDTO>(userLogin));
+            if (response == null) return BadRequest("Login or Password is uncorrect");
+            return Ok(response);
         }
         [HttpPost("register")]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -38,6 +38,12 @@ namespace backEnd.Controllers
         public async Task<ActionResult<UserResponse>> GetUserByEmail([FromRoute] string email)
         {
             var user = await _userService.GetUserByEmail(email);
+            return Ok(_mapper.Map<UserResponse>(user));
+        }
+        [HttpGet("byId/{id}")]
+        public async Task<ActionResult<UserResponse>> GetUserById([FromRoute] string id)
+        {
+            var user = await _userService.GetUserById(id);
             return Ok(_mapper.Map<UserResponse>(user));
         }
     }

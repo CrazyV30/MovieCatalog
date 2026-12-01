@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
+import { environment } from '../environment';
 
 @Component({
   imports: [FormsModule],
@@ -11,7 +12,7 @@ import { ToastrService } from 'ngx-toastr';
   templateUrl: './register-page.html',
 })
 export class RegisterPage {
-  _httpUrl:string = "https://localhost:7098/api/User";
+  _httpUrl:string = `${environment.apiUrl}/api/User`;
   constructor(
     private http: HttpClient, 
     private router: Router,

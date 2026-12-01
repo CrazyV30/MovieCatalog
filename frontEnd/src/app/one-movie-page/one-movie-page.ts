@@ -8,6 +8,7 @@ import { AuthService } from '../Services/auth-service';
 import { Comment } from '../Models/Comment';
 import { Session } from '../Models/Session';
 import { finalize } from 'rxjs';
+import { environment } from '../environment';
 
 @Component({
   imports: [FormsModule, CommonModule],
@@ -19,8 +20,8 @@ export class OneMoviePage {
   authService = inject(AuthService);
   movie = signal<MovieDisplay|undefined>(undefined);
   route = inject(ActivatedRoute);
-  httpUrl:string = "https://localhost:7098/api/Movie";
-  sessionUrl:string = "https://localhost:7098/api/Session";
+  httpUrl:string = `${environment.apiUrl}/api/Movie`;
+  sessionUrl:string = `${environment.apiUrl}/api/Session`;
 
   comments = signal<Comment[]>([]);
   isLoadingSessions = signal<boolean>(true);
@@ -47,7 +48,7 @@ export class OneMoviePage {
   
   newCommentText = "";
   editText = "";
-  httpUrlComment = 'https://localhost:7098/api/Comment';
+  httpUrlComment = `${environment.apiUrl}/api/Comment`;
   isMyComment(authorUsername: string): boolean {
     const currentUser = this.authService.currentUser();
     return !!currentUser && currentUser.userName === authorUsername;

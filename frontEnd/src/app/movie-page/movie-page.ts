@@ -4,6 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { MovieDisplay } from '../Models/MovieDisplay';
 import { AuthService } from '../Services/auth-service';
 import { finalize } from 'rxjs';
+import { environment } from '../environment';
 
 @Component({
   imports: [],
@@ -14,7 +15,7 @@ import { finalize } from 'rxjs';
 export class MoviePage {
   authService = inject(AuthService);
   movies = signal<MovieDisplay[]>([]);
-  httpUrl:string = "https://localhost:7098/api/Movie";
+  httpUrl:string = `${environment.apiUrl}/api/Movie`;
   activeQuery = signal<string | null>(null);
   isLoading = signal<boolean>(true);
   constructor( private http: HttpClient, private router: Router, private route: ActivatedRoute ) {
