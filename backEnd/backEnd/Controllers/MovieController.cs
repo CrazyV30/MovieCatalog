@@ -30,7 +30,7 @@ namespace backEnd.Controllers
         public async Task<ActionResult<MovieResponse>> GetMovieByName([FromRoute] string name)
         {
             var movie = await _movieService.GetMovieByName(name);
-            if (movie == null) return NotFound();
+            if (movie == null) return NotFound("Фільм не знайдено");
             return Ok(_mapper.Map<MovieResponse>(movie));
         }
         [HttpGet("{id:int}")]
@@ -39,7 +39,7 @@ namespace backEnd.Controllers
         public async Task<ActionResult<MovieResponse>> GetMovieById([FromRoute] int id)
         {
             var movie = await _movieService.GetMovieById(id);
-            if (movie == null) return NotFound();
+            if (movie == null) return NotFound("Фільм не знайдено");
             var res = _mapper.Map<MovieResponse>(movie);
             res.Comments = movie.Comments.Count > 0 ? movie.Comments.Select(c => _mapper.Map<CommentResponse>(c)).ToList() : new List<CommentResponse>();
             res.Sessions = movie.Sessions.Count > 0 ? movie.Sessions.Select(c => _mapper.Map<SessionResponse>(c)).ToList() : new List<SessionResponse>();
@@ -61,7 +61,7 @@ namespace backEnd.Controllers
         public async Task<ActionResult> DeleteMovie([FromRoute] int id)
         {
             var movie = await _movieService.GetMovieById(id);
-            if (movie == null) return NotFound();
+            if (movie == null) return NotFound("Фільм не знайдено");
             if (movie.Sessions.Count > 0) return BadRequest("There are some sessions for this movie");
             await _movieService.DeleteMovie(movie);
             return NoContent();
