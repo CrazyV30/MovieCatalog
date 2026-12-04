@@ -6,7 +6,7 @@
       <p class="subtitle">Розклад найближчих сеансів</p>
     </div>
 
-    @if (authService.currentUser()) {
+    @if (authService.isAdmin()) {
       <button type="button" class="btn btn-primary" (click)="openCreateForm()">
         + Додати сеанс
       </button>
@@ -29,7 +29,7 @@
   }
 
   <!-- Панель керування (Створення / Редагування сеансу) -->
-  @if (authService.currentUser() && isFormVisible()) {
+  @if (authService.isAdmin() && isFormVisible()) {
     <div class="admin-panel-card">
       <h3>{{ editingSessionId() ? 'Редагування сеансу' : 'Новий сеанс' }}</h3>
 
@@ -257,8 +257,8 @@
             </div>
           </div>
 
-          <!-- Керування сеансом (для авторизованих) -->
-          @if (authService.currentUser()) {
+          <!-- Керування сеансом (для адмінів) -->
+          @if (authService.isAdmin()) {
             <div class="session-actions">
               <button
                 type="button"

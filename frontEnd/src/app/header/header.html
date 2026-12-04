@@ -7,7 +7,7 @@
     <nav class="nav-links">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Каталог</a>
       <a routerLink="/sessions" routerLinkActive="active">Афіша</a>
-      @if (authService.currentUser(); as user) {
+      @if (authService.isAdmin()) {
         <a routerLink="/addMovie" routerLinkActive="active">Додати фільм</a>
       }
     </nav>
@@ -39,7 +39,7 @@
     </form>
     <div class="auth-actions">
       @if (authService.currentUser(); as user) {
-        <span class="user-name">👤 {{ user.userName }}</span>
+        <span class="user-name">👤 {{ user.username }}</span>
         <button type="button" class="btn btn-logout" (click)="authService.logout()">
           Вийти
         </button>

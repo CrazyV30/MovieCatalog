@@ -16,7 +16,7 @@
     <div class="movies-grid">
       @for (movie of movies(); track movie.id) {
        <div class="movie-card" (click)="viewMovieDetails(movie.id)">
-        @if (authService.currentUser()) {
+        @if (authService.isAdmin()) {
           <button
             type="button"
             class="btn-delete-card"

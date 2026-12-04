@@ -10,21 +10,21 @@
     <div class="movie-info">
       <div class="header-actions">
         <h1 class="movie-title">{{ movie()?.title }}</h1>
-        <!-- Кнопка редагування -->
-        @if (authService.currentUser()) {
-          <div class="action-buttons">
-            <a 
+        <!-- Кнопки дій -->
+        <div class="action-buttons">
+          <a 
               [href]="movie()?.moviePath" 
               target="_blank" 
               rel="noopener noreferrer" 
               class="btn btn-watch">
               ▶ Дивитися фільм
             </a>
-            <button type="button" class="btn btn-primary" (click)="edit(movie()!.id)">
-              Редагувати
-            </button>
-          </div>
-        }
+            @if (authService.isAdmin()) {
+              <button type="button" class="btn btn-primary" (click)="edit(movie()!.id)">
+                Редагувати
+              </button>
+            }
+        </div>
       </div>
 
       <div class="meta-data">
@@ -70,7 +70,7 @@
     @if (authService.currentUser(); as user) {
       <form #commentForm="ngForm" (ngSubmit)="onAddComment(commentForm, movie()!.id)" class="comment-form">
         <div class="form-group">
-          <label for="commentText">Залишити коментар як <strong>{{ user.userName }}</strong>:</label>
+          <label for="commentText">Залишити коментар як <strong>{{ user.username }}</strong>:</label>
           <textarea 
             id="commentText" 
             name="commentText" 
