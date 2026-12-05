@@ -12,7 +12,7 @@ namespace BLL.Services
 {
     public class JwtTokenService(IConfiguration _configuration)
     {
-        public LoginResponceDto CreateToken(UserDTO user)
+        public LoginResponceDto CreateToken(UserDTO user, IList<string> roles)
         {
             var expires = DateTime.UtcNow.AddMinutes(Convert.ToDouble(_configuration["Jwt:expirationInMinutes"]));
             var claims = new List<Claim>
@@ -23,7 +23,10 @@ namespace BLL.Services
                 new(JwtRegisteredClaimNames.Email, user.Email),
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
-
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 

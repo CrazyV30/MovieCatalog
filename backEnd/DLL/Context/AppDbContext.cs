@@ -14,7 +14,7 @@ namespace Dll.Context
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<MovieComment>().HasOne(c => c.Movie).WithMany(m => m.Comments).HasForeignKey(c => c.MovieId).OnDelete(DeleteBehavior.Cascade); 
+            modelBuilder.Entity<MovieComment>().HasOne(c => c.Movie).WithMany(m => m.Comments).HasForeignKey(c => c.MovieId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<MovieSession>().HasOne(c => c.Movie).WithMany(m => m.Sessions).HasForeignKey(c => c.MovieId).OnDelete(DeleteBehavior.Cascade);
         }
     }

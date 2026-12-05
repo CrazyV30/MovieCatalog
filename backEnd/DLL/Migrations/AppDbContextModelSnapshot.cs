@@ -39,6 +39,9 @@ namespace backEnd.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("MoviePath")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -56,6 +59,9 @@ namespace backEnd.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

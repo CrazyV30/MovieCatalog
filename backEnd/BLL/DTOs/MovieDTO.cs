@@ -15,6 +15,8 @@ namespace Bll.DTOs
         public int ReleaseYear { get; set; }
         public string Genre { get; set; } = string.Empty;
         public string Country { get; set; } = string.Empty;
+        public bool IsPublished { get; set; }
+        public string? UserId { get; set; }
         public List<CommentDTO> Comments { get; set; }
         public List<SessionDTO> Sessions { get; set; }
 

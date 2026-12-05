@@ -1,0 +1,321 @@
+.suggestions-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  color: #f4f4f5;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #ffffff;
+}
+
+.subtitle {
+  margin: 4px 0 0 0;
+  font-size: 14px;
+  color: #a1a1aa;
+}
+
+/* Сповіщення */
+.alert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.alert-success {
+  background-color: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #86efac;
+}
+
+.alert-error {
+  background-color: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+.btn-close-alert {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Форма пропозиції */
+.form-card {
+  background-color: #1c1c1e;
+  border: 1px solid #333338;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 28px;
+}
+
+.form-card h3 {
+  margin: 0 0 18px 0;
+  color: #c084fc;
+}
+
+.suggest-form .form-row {
+  display: flex;
+  gap: 16px;
+}
+
+.suggest-form .form-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.suggest-form label {
+  font-size: 13px;
+  color: #a1a1aa;
+}
+
+.suggest-form input,
+.suggest-form textarea {
+  background-color: #252529;
+  border: 1px solid #38383f;
+  border-radius: 8px;
+  color: #ffffff;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+.suggest-form input:focus,
+.suggest-form textarea:focus {
+  border-color: #c084fc;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Список статусів користувача */
+.user-suggestions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-suggestion-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #1c1c1e;
+  border: 1px solid #2e2e33;
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+
+.suggestion-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.status-badge {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+.status-approved {
+  background-color: rgba(34, 197, 94, 0.15);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.status-pending {
+  background-color: rgba(250, 204, 21, 0.14);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.3);
+}
+
+/* Картки модерації для адміна */
+.admin-suggestions-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-suggestion-card {
+  display: flex;
+  gap: 20px;
+  background-color: #1c1c1e;
+  border: 1px solid #2e2e33;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.suggestion-poster {
+  width: 130px;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 8px;
+  background-color: #252529;
+  flex-shrink: 0;
+}
+
+.suggestion-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.suggestion-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.suggestion-top h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #ffffff;
+}
+
+.badge-genre {
+  background-color: rgba(192, 132, 252, 0.15);
+  color: #d8b4fe;
+  border: 1px solid rgba(192, 132, 252, 0.3);
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.suggestion-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: #a1a1aa;
+  margin-bottom: 10px;
+}
+
+.suggestion-desc {
+  font-size: 14px;
+  color: #d4d4d8;
+  line-height: 1.5;
+  margin: 0 0 12px 0;
+}
+
+.watch-preview-link {
+  font-size: 13px;
+  color: #c084fc;
+  text-decoration: none;
+}
+
+.watch-preview-link:hover {
+  text-decoration: underline;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+/* Кнопки */
+.btn {
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: #c084fc;
+  color: #121214;
+}
+
+.btn-secondary {
+  background-color: #27272a;
+  color: #e4e4e7;
+}
+
+.btn-approve {
+  background-color: #22c55e;
+  color: #09090b;
+}
+
+.btn-approve:hover {
+  background-color: #4ade80;
+}
+
+.btn-reject {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.btn-reject:hover {
+  background-color: rgba(239, 68, 68, 0.25);
+}
+
+/* Стан завантаження */
+.state-box {
+  text-align: center;
+  padding: 48px 20px;
+  background-color: #1c1c1e;
+  border: 1px solid #2e2e33;
+  border-radius: 12px;
+  color: #a1a1aa;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #333338;
+  border-top-color: #c084fc;
+  border-radius: 50%;
+  margin: 0 auto 14px auto;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 700px) {
+  .suggest-form .form-row,
+  .admin-suggestion-card {
+    flex-direction: column;
+  }
+
+  .suggestion-poster {
+    width: 100%;
+    height: 240px;
+  }
+}

@@ -12,6 +12,8 @@
         public int ReleaseYear { get; set; }
         public string Genre { get; set; } = string.Empty;
         public string Country { get; set; } = string.Empty;
+        public bool IsPublished { get; set; }
+        public string? UserId { get; set; }
         public List<MovieComment> Comments { get; set; } = new List<MovieComment>();
         public List<MovieSession> Sessions { get; set; } = new List<MovieSession>();
     }

@@ -51,7 +51,7 @@ export class OneMoviePage {
   httpUrlComment = `${environment.apiUrl}/api/Comment`;
   isMyComment(authorUsername: string): boolean {
     const currentUser = this.authService.currentUser();
-    return !!currentUser && currentUser.userName === authorUsername;
+    return !!currentUser && currentUser.username === authorUsername;
   }
 
   // Створення нового коментаря
@@ -61,7 +61,7 @@ export class OneMoviePage {
 
     const newComment: Comment = {
       movieId: id,
-      authorName: currentUser.userName,
+      authorName: currentUser.username,
       text: this.newCommentText
     };
     this.http.post(this.httpUrlComment, newComment).subscribe({

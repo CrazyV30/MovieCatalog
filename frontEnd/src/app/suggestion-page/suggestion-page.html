@@ -1,0 +1,193 @@
+<div class="suggestions-container">
+  <!-- Шапка сторінки -->
+  <div class="page-header">
+    <div>
+      <h1>{{ authService.isAdmin() ? 'Модерація пропозицій' : 'Мої пропозиції фільмів' }}</h1>
+      <p class="subtitle">
+        {{
+          authService.isAdmin()
+            ? 'Переглядайте запропоновані користувачами фільми та публікуйте їх у каталозі'
+            : 'Пропонуйте нові фільми для каталогу та відстежуйте статус розгляду'
+        }}
+      </p>
+    </div>
+
+    @if (!authService.isAdmin()) {
+      <button type="button" class="btn btn-primary" (click)="isFormVisible.set(!isFormVisible())">
+        {{ isFormVisible() ? 'Закрити форму' : '+ Запропонувати фільм' }}
+      </button>
+    }
+  </div>
+
+  <!-- Сповіщення -->
+  @if (statusMessage()) {
+    <div class="alert alert-success">
+      <span>✔ {{ statusMessage() }}</span>
+      <button type="button" class="btn-close-alert" (click)="statusMessage.set(null)">✕</button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-error">
+      <span>⚠ {{ errorMessage() }}</span>
+      <button type="button" class="btn-close-alert" (click)="errorMessage.set(null)">✕</button>
+    </div>
+  }
+
+  <!-- ========================================================= -->
+  <!-- РЕЖИМ КОРИСТУВАЧА (User)                                  -->
+  <!-- ========================================================= -->
+  @if (!authService.isAdmin()) {
+    <!-- Форма додавання пропозиції -->
+    @if (isFormVisible()) {
+      <div class="form-card">
+        <h3>Нова пропозиція фільму</h3>
+
+        <form #suggestForm="ngForm" (ngSubmit)="submitSuggestion(suggestForm)" class="suggest-form">
+          <div class="form-group">
+            <label for="title">Назва фільму:</label>
+            <input id="title" type="text" name="Title" [(ngModel)]="newMovie.Title" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="director">Режисер:</label>
+              <input id="director" type="text" name="Director" [(ngModel)]="newMovie.Director" required />
+            </div>
+
+            <div class="form-group">
+              <label for="year">Рік випуску:</label>
+              <input id="year" type="number" name="ReleaseYear" min="1888" [(ngModel)]="newMovie.ReleaseYear" required />
+            </div>
+
+            <div class="form-group">
+              <label for="runtime">Тривалість:</label>
+              <input id="runtime" type="text" name="Runtime" [(ngModel)]="newMovie.Runtime" placeholder="2:10" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="genre">Жанр:</label>
+              <input id="genre" type="text" name="Genre" [(ngModel)]="newMovie.Genre" placeholder="Драма, Фантастика" required />
+            </div>
+
+            <div class="form-group">
+              <label for="country">Країна:</label>
+              <input id="country" type="text" name="Country" [(ngModel)]="newMovie.Country" placeholder="США, Україна" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="photoPath">Посилання на постер:</label>
+              <input id="photoPath" type="url" name="PhotoPath" [(ngModel)]="newMovie.PhotoPath" required />
+            </div>
+
+            <div class="form-group">
+              <label for="moviePath">Посилання на фільм:</label>
+              <input id="moviePath" type="url" name="MoviePath" [(ngModel)]="newMovie.MoviePath" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Опис фільму:</label>
+            <textarea id="description" name="Description" rows="4" [(ngModel)]="newMovie.Description" required></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" (click)="isFormVisible.set(false)">Скасувати</button>
+            <button type="submit" class="btn btn-primary" [disabled]="suggestForm.invalid || isSubmitting()">
+              {{ isSubmitting() ? 'Відправка...' : 'Надіслати пропозицію' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+
+    <!-- Список статусів пропозицій користувача -->
+    @if (isLoading()) {
+      <div class="state-box">
+        <div class="spinner"></div>
+        <p>Завантаження ваших пропозицій...</p>
+      </div>
+    } @else if (userSuggestions().length === 0) {
+      <div class="state-box">
+        <p>Ви ще не надсилали пропозицій фільмів. Натисніть «+ Запропонувати фільм», щоб додати першу!</p>
+      </div>
+    } @else {
+      <div class="user-suggestions-list">
+        @for (item of userSuggestions(); track $index) {
+          <div class="user-suggestion-row">
+            <span class="suggestion-title">🎬 {{ item.title }}</span>
+
+            <span
+              class="status-badge"
+              [class.status-approved]="item.status === 'Approved'"
+              [class.status-pending]="item.status !== 'Approved'">
+              {{ item.status === 'Approved' ? '✔ Затверджено' : '⏳ На розгляді (Pending)' }}
+            </span>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- ========================================================= -->
+  <!-- РЕЖИМ АДМІНІСТРАТОРА (Admin)                              -->
+  <!-- ========================================================= -->
+  @if (authService.isAdmin()) {
+    @if (isLoading()) {
+      <div class="state-box">
+        <div class="spinner"></div>
+        <p>Завантаження заявок на модерацію...</p>
+      </div>
+    } @else if (adminSuggestions().length === 0) {
+      <div class="state-box">
+        <p>Нових пропозицій на розгляд немає.</p>
+      </div>
+    } @else {
+      <div class="admin-suggestions-grid">
+        @for (movie of adminSuggestions(); track movie.id) {
+          <div class="admin-suggestion-card">
+            <img [src]="movie.photoPath" [alt]="movie.title" class="suggestion-poster" />
+
+            <div class="suggestion-body">
+              <div class="suggestion-top">
+                <h3>{{ movie.title }}</h3>
+                <span class="badge-genre">{{ movie.genre }}</span>
+              </div>
+
+              <div class="suggestion-meta">
+                <span>{{ movie.releaseYear }} р.</span>
+                <span>•</span>
+                <span>{{ movie.country }}</span>
+                <span>•</span>
+                <span>{{ movie.runtime }}</span>
+                <span>•</span>
+                <span>Реж.: {{ movie.director }}</span>
+              </div>
+
+              <p class="suggestion-desc">{{ movie.description }}</p>
+
+              <div class="suggestion-links">
+                <a [href]="movie.moviePath" target="_blank" rel="noopener noreferrer" class="watch-preview-link">
+                  ▶ Перевірити посилання на фільм
+                </a>
+              </div>
+
+              <div class="admin-actions">
+                <button type="button" class="btn btn-approve" (click)="approveSuggestion(movie.id)">
+                  ✔ Затвердити та опублікувати
+                </button>
+                <button type="button" class="btn btn-reject" (click)="rejectSuggestion(movie.id)">
+                  ✕ Відхилити
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

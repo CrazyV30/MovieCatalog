@@ -26,21 +26,21 @@ export class FormPage {
   }
 
   onLogin(form: any) {
-    if (form.valid) {
-      this.http.post(this._httpUrl+'/login', form.value).subscribe(
-        (response) => {
-          console.log('Login successful:', response);
-          this.toastr.success('Login successful!', 'Success');
-          this.authService.login(form.value.email);
-          this.router.navigate(['/']);
-        },
-        (error) => {
-          console.error('Login failed:', error);
-          this.toastr.error('Login failed!', 'Error');
-        }
-      );
-    } else {
+    if (form.invalid) {
       console.log('Form is invalid');
+      return;
     }
+
+    this.authService.login(form.value).subscribe({
+      next: (response) => {
+        console.log('Login successful:', response);
+        this.toastr.success('Login successful!', 'Success');
+        this.router.navigate(['/']);
+      },
+      error: (error) => {
+        console.error('Login failed:', error);
+        this.toastr.error('Login failed!', 'Error');
+      },
+    });
   }
 }

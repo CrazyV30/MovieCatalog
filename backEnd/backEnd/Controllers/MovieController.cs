@@ -6,6 +6,7 @@ using backEnd.Contracts.Session;
 using Bll.DTOs;
 using Bll.Services;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Xml.Linq;
@@ -46,16 +47,19 @@ namespace backEnd.Controllers
             return Ok(res);
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult> AddMovie([FromBody] CreateMovieRequest movieRequest)
         {
             var res = _validator.Validate(movieRequest);
             if (!res.IsValid) return BadRequest(res.Errors);
+            movieRequest.IsPublished = true;
             if (!(await _movieService.AddMovie(_mapper.Map<MovieDTO>(movieRequest)))) return BadRequest("Movie cannot be null.");
             return CreatedAtAction(nameof(GetMovieByName), new { name = movieRequest.Title }, movieRequest);
         }
         [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult> DeleteMovie([FromRoute] int id)
@@ -68,6 +72,7 @@ namespace backEnd.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

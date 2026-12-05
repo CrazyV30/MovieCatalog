@@ -38,7 +38,7 @@ namespace Bll.Services
         public async Task<bool> DeleteMovie(MovieDTO movieDTO)
         {
             var movie = await _movieRepository.GetById(movieDTO.Id);
-            _movieRepository.Remove(movie!);
+            await _movieRepository.Remove(movie!);
             await _movieRepository.SaveChangesAsync();
             return true;
         }
@@ -60,6 +60,24 @@ namespace Bll.Services
             if (searchFilter.Year!= null) return _mapper.Map<List<MovieDTO>>(await _movieRepository.SearchBCondition(x => x.ReleaseYear == searchFilter.Year));
             if (!string.IsNullOrEmpty(searchFilter.KeyWord)) return _mapper.Map<List<MovieDTO>>(await _movieRepository.SearchBCondition(x => x.Title.ToLower().Contains(searchFilter.KeyWord.ToLower()) || x.Description.ToLower().Contains(searchFilter.KeyWord.ToLower())));
             return await GetAllMovies();
+        }
+        public async Task<bool> MakePublished(int movieId)
+        {
+            var movie = await _movieRepository.GetById(movieId);
+            if (movie == null) return false;
+            movie.IsPublished = true;
+            await _movieRepository.Update(movie);
+            await _movieRepository.SaveChangesAsync();
+            return true;
+        }
+        public async Task<List<MovieDTO>> GetMovieSuggestions()
+        {
+            var movies = await _movieRepository.SearchBCondition(x => !x.IsPublished);
+            return _mapper.Map<List<MovieDTO>>(movies);
+        }
+        public async Task<List<MovieDTO>> GetMovieByUser(string userId) {
+            var movies = await _movieRepository.SearchBCondition(x => x.UserId == userId);
+            return _mapper.Map<List<MovieDTO>>(movies);
         }
     }
 }

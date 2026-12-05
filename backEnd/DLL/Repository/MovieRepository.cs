@@ -15,7 +15,7 @@ namespace Dll.Repository
 
         public async Task<bool> ExistId(int id) => await _context.Movies.AnyAsync(m => m.Id == id);
 
-        public async Task<List<Movie>> GetAll() => await _context.Movies.ToListAsync();
+        public async Task<List<Movie>> GetAll() => await _context.Movies.Where(m=>m.IsPublished).ToListAsync();
 
         public async Task<Movie?> GetByName(string name) => await _context.Movies.FirstOrDefaultAsync(m => string.Equals(m.Title.ToLower(), name.ToLower()));
         public async Task<Movie?> GetById(int id) => await _context.Movies.Include(m => m.Comments).Include(m=>m.Sessions).FirstOrDefaultAsync(m => m.Id == id);

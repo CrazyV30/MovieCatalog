@@ -7,13 +7,16 @@ import { OneMoviePage } from './one-movie-page/one-movie-page';
 import { EditPage } from './edit-page/edit-page';
 import { SessionPage } from './session-page/session-page';
 import { authGuard } from './Guards/auth-guard-guard';
+import { SuggestionsPage } from './suggestion-page/suggestion-page';
+import { adminGuard } from './Guards/admin-guard';
 
 export const routes: Routes = [
     {path:'', component:MoviePage},
     {path:'login', component:FormPage},
     {path:'register', component:RegisterPage},
-    {path:'addMovie', component:AddingMoviePage, canActivate: [authGuard]},
+    {path:'addMovie', component:AddingMoviePage, canActivate: [adminGuard]},
     {path:'movie/:id', component:OneMoviePage},
-    {path: 'edit/:id', component:EditPage, canActivate: [authGuard]},
-    {path: 'sessions', component:SessionPage}
+    {path: 'edit/:id', component:EditPage, canActivate: [adminGuard]},
+    {path: 'sessions', component:SessionPage},
+    {path: 'suggestions', component:SuggestionsPage, canActivate:[authGuard]}
 ];

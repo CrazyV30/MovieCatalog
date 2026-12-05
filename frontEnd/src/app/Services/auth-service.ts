@@ -2,12 +2,17 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
-import { environment } from '../environment';
 
 export interface CurrentUser {
+  id: string; // GUID із клейму "sub" (наприклад, "5787eeb0-...")
   username: string;
   email?: string;
-  role?: string;
+  role?: string | string[];
+}
+
+export interface LoginResponse {
+  accessToken: string;
+  expiresAtUtc?: string;
 }
 
 @Injectable({
@@ -17,12 +22,11 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
 
-  private readonly apiUrl = `${environment.apiUrl}/Auth`; // перевір свій шлях контролера
+  private readonly apiUrl = 'https://localhost:7098/api/User'; 
   private readonly tokenKey = 'jwt_token';
 
-  // Твій сигнал, який вже використовується в хедері та на сторінках
   currentUser = signal<CurrentUser | null>(this.getUserFromStorage());
-  
+
   isAdmin = computed(() => {
     const user = this.currentUser();
     if (!user || !user.role) return false;
@@ -33,15 +37,12 @@ export class AuthService {
     return user.role.toLowerCase() === 'admin';
   });
 
-  login(credentials: { email: string; password: string }): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/login`, credentials).pipe(
+  login(credentials: any): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.apiUrl}/login`, credentials).pipe(
       tap((response) => {
-        // Дістаємо токен незалежно від того, повернувся об'єкт { token: "..." } чи просто рядок
-        const token = typeof response === 'string' ? response : response?.token || response?.accessToken;
-        
-        if (token) {
-          localStorage.setItem(this.tokenKey, token);
-          const user = this.decodeToken(token);
+        if (response?.accessToken) {
+          localStorage.setItem(this.tokenKey, response.accessToken);
+          const user = this.decodeToken(response.accessToken);
           this.currentUser.set(user);
         }
       })
@@ -77,15 +78,22 @@ export class AuthService {
 
       const payload = JSON.parse(jsonPayload);
 
+      // Перевірка терміну дії токена (exp у секундах)
       if (payload.exp && Date.now() >= payload.exp * 1000) {
         localStorage.removeItem(this.tokenKey);
         return null;
       }
 
+      const id = String(
+        payload.sub ||
+        payload.nameid ||
+        payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ||
+        ''
+      );
+
       const username =
         payload.unique_name ||
         payload.name ||
-        payload.UserName ||
         payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ||
         'Користувач';
 
@@ -97,9 +105,9 @@ export class AuthService {
         payload.role ||
         payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
 
-      return { username, email, role };
+      return { id, username, email, role };
     } catch (e) {
-      console.error('Помилка декодування JWT токена:', e);
+      console.error('Помилка декодування JWT:', e);
       localStorage.removeItem(this.tokenKey);
       return null;
     }

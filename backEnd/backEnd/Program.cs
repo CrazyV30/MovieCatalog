@@ -1,30 +1,33 @@
-using Dll.Context;
+using backEnd.MapperProfile;
 using backEnd.Validators;
 using Bll.Services;
+using BLL.MapperProfile;
 using BLL.Services;
+using Dll.Context;
 using Dll.Repository;
+using DLL.Repository;
 using Domain.Models;
 using FluentValidation;
-using Microsoft.EntityFrameworkCore;
-using DLL.Repository;
-using BLL.MapperProfile;
-using backEnd.MapperProfile;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 namespace backEnd
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public async static Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
 
             builder.Services.AddControllers();
-            builder.Services.AddOpenApi();
+            //builder.Services.AddOpenApi();
 
             builder.Services.AddDbContext<AppDbContext>(op => op.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -41,8 +44,9 @@ namespace backEnd
                 options.Lockout.AllowedForNewUsers = true;
                 options.SignIn.RequireConfirmedEmail = false;
                 options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.@";
-            }).AddEntityFrameworkStores<AppDbContext>().AddSignInManager<SignInManager<User>>();
+            }).AddRoles<IdentityRole>().AddEntityFrameworkStores<AppDbContext>().AddSignInManager<SignInManager<User>>();
 
+            builder.Services.AddScoped<IdentitySeeder>();
 
             builder.Services.AddTransient<IdentityAuthService>();
             builder.Services.AddTransient<JwtTokenService>();
@@ -78,10 +82,29 @@ namespace backEnd
                     ValidIssuer = builder.Configuration["Jwt:Issuer"],
                     ValidAudience = builder.Configuration["Jwt:Audience"],
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
-                    ClockSkew = TimeSpan.FromMinutes(Convert.ToDouble(builder.Configuration["Jwt:expirationInMinutes"]))
+                    ClockSkew = TimeSpan.FromMinutes(Convert.ToDouble(builder.Configuration["Jwt:expirationInMinutes"])),
+                    RoleClaimType = ClaimTypes.Role,
+                    NameClaimType = JwtRegisteredClaimNames.UniqueName
                 };
             });
             builder.Services.AddAuthorization();
+
+            builder.Services.AddSwaggerGen(c =>
+            {
+                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme()
+                {
+                    Name = "Authorizaion",
+                    In = ParameterLocation.Header,
+                    Description = "Please enter a valid token",
+                    Type = SecuritySchemeType.Http,
+                    BearerFormat = "JWT",
+                    Scheme = "Bearer"
+                });
+                c.AddSecurityRequirement(doc => new OpenApiSecurityRequirement()
+                {
+                    [new OpenApiSecuritySchemeReference("Bearer", doc)] = []
+                });
+            });
 
             builder.Services.AddAutoMapper(opt => {
                 opt.AddProfile<DtoProfile>();
@@ -103,7 +126,7 @@ namespace backEnd
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                //app.MapOpenApi();
                 app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "backEnd"));
             }
 
@@ -113,6 +136,13 @@ namespace backEnd
 
 
             app.MapControllers();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+                var seeder = services.GetRequiredService<IdentitySeeder>();
+                await seeder.SeedRolesAsync();
+            }
 
             app.Run();
         }

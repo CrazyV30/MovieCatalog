@@ -4,6 +4,7 @@ using Bll.DTOs;
 using BLL.Services;
 using Domain.Models;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,6 +28,7 @@ namespace backEnd.Controllers
             return Ok(_mapper.Map<CommentResponse>(comment));
         }
         [HttpPost]
+        [Authorize(Roles = "User")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult> AddComment([FromBody] CommentRequest request)
@@ -37,6 +39,7 @@ namespace backEnd.Controllers
             return CreatedAtAction(nameof(AddComment), request);
         }
         [HttpDelete("{id:int}")]
+        [Authorize(Roles = "User")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult> RemoveComment([FromRoute] int id)
@@ -45,6 +48,7 @@ namespace backEnd.Controllers
             return NotFound();
         }
         [HttpPut("{id:int}")]
+        [Authorize(Roles = "User")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

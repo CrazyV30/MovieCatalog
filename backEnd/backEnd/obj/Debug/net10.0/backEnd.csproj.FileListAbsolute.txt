@@ -156,7 +156,6 @@ D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\backEnd.dll
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\backEnd.pdb
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\Humanizer.dll
-D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\Microsoft.Build.Framework.dll
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\Microsoft.CodeAnalysis.dll
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\Microsoft.CodeAnalysis.CSharp.dll
@@ -316,3 +315,5 @@ D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
 D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll
+D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\Swashbuckle.AspNetCore.Swagger.dll
+D:\IT-office\projects\Coding(asp-net)\cinemaFull\backEnd\backEnd\bin\Debug\net10.0\Swashbuckle.AspNetCore.SwaggerGen.dll

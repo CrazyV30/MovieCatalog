@@ -10,6 +10,9 @@
       @if (authService.isAdmin()) {
         <a routerLink="/addMovie" routerLinkActive="active">Додати фільм</a>
       }
+      @if (authService.currentUser()) {
+        <a routerLink="/suggestions" routerLinkActive="active">Пропозиції</a>
+      }
     </nav>
     <form class="search-bar" (ngSubmit)="onSearch()">
       <div class="select-wrapper">

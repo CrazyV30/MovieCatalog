@@ -13,7 +13,10 @@ namespace Bll.Services
         {
             var user = _mapper.Map<User>(userRegisterDTO);
             var result = await _userManager.CreateAsync(user, userRegisterDTO.Password);
-            if (result.Succeeded) return new RegistrationResult() { Success = true, UserId = user.Id, Errors = Array.Empty<string>() };
+            if (result.Succeeded) {
+                await _userManager.AddToRoleAsync(user, "User");
+                return new RegistrationResult() { Success = true, UserId = user.Id, Errors = Array.Empty<string>() }; 
+            }
             else return new RegistrationResult() { Success = false, UserId = user.Id, Errors = result.Errors.Select(e=>e.Description).ToArray() };
         }
         public async Task<bool> ValidateUserCredentialsAsync(UserLoginDTO loginDTO)
@@ -29,7 +32,9 @@ namespace Bll.Services
             if (user == null) return null;
             var result = await _signInManager.CheckPasswordSignInAsync(user, loginDTO.Password, true);
             if (!result.Succeeded) return null;
-            return _jwtTokenService.CreateToken(_mapper.Map<UserDTO>(user));
+
+            var roles = await _userManager.GetRolesAsync(user);
+            return _jwtTokenService.CreateToken(_mapper.Map<UserDTO>(user), roles);
         }
         public async Task<UserDTO?> GetUserById(string userId)
         {
