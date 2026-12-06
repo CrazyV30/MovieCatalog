@@ -27,7 +27,7 @@ namespace backEnd
             // Add services to the container.
 
             builder.Services.AddControllers();
-            //builder.Services.AddOpenApi();
+            builder.Services.AddOpenApi();
 
             builder.Services.AddDbContext<AppDbContext>(op => op.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -120,18 +120,18 @@ namespace backEnd
             });
             var app = builder.Build();
             app.UseCors("AllowAngular");
-            app.UseAuthentication();
-            app.UseAuthorization();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                //app.MapOpenApi();
-                app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "backEnd"));
+                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

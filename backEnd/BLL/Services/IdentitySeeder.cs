@@ -14,6 +14,10 @@ namespace BLL.Services
             {
                 await roleManager.CreateAsync(new IdentityRole("Admin"));
             }
+            if (!await roleManager.RoleExistsAsync("Manager"))
+            {
+                await roleManager.CreateAsync(new IdentityRole("Manager"));
+            }
             if (!await roleManager.RoleExistsAsync("User"))
             {
                 await roleManager.CreateAsync(new IdentityRole("User"));
@@ -21,13 +25,13 @@ namespace BLL.Services
 
             var user = new User()
             {
-                Email = "admin@gmail.com",
-                UserName = "admin"
+                Email = "manager@gmail.com",
+                UserName = "manager"
             };
-            var result = await _userManager.CreateAsync(user, "admin1A@");
+            var result = await _userManager.CreateAsync(user, "manager1A@");
             if (result.Succeeded)
             {
-                await _userManager.AddToRoleAsync(user, "Admin");
+                await _userManager.AddToRoleAsync(user, "Manager");
             }
         }
     }

@@ -16,23 +16,40 @@ namespace backEnd.Controllers
     public class MovieSuggestionController(MovieService _movieService, IMapper _mapper, IValidator<CreateMovieRequest> _validator) : ControllerBase
     {
         [HttpGet("suggestions")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin, Manager")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+
         public async Task<ActionResult<List<MovieResponse>>> GetMovieSuggestions()
         {
             var suggestions = (await _movieService.GetMovieSuggestions()).Select(m=>_mapper.Map<MovieResponse>(m)).ToList();
             return Ok(suggestions);
         }
         [HttpPatch("publish/{movieId}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin, Manager")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<ActionResult> MakePublished(int movieId)
         {
             if (!(await _movieService.MakePublished(movieId))) return BadRequest("Movie cannot be null.");
             return Ok("Successfully published.");
+        }
+        [HttpDelete("remove/{movieId}")]
+        [Authorize(Roles = "Admin")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult> Delete(int movieId)
+        {
+            var movie = await _movieService.GetMovieById(movieId);
+            if (movie == null) return NotFound("Movie is not found");
+            if (!(await _movieService.DeleteMovie(movie))) return BadRequest("Movie cannot be null.");
+            return Ok("Successfully removed.");
         }
         [HttpPost("suggest")]
         [Authorize(Roles = "User")]
