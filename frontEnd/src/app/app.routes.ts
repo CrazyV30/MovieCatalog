@@ -9,6 +9,7 @@ import { SessionPage } from './session-page/session-page';
 import { authGuard } from './Guards/auth-guard-guard';
 import { SuggestionsPage } from './suggestion-page/suggestion-page';
 import { adminGuard } from './Guards/admin-guard';
+import { UserPage } from './user-page/user-page';
 
 export const routes: Routes = [
     {path:'', component:MoviePage},
@@ -18,5 +19,6 @@ export const routes: Routes = [
     {path:'movie/:id', component:OneMoviePage},
     {path: 'edit/:id', component:EditPage, canActivate: [adminGuard]},
     {path: 'sessions', component:SessionPage},
-    {path: 'suggestions', component:SuggestionsPage, canActivate:[authGuard]}
+    {path: 'suggestions', component:SuggestionsPage, canActivate:[authGuard]},
+    {path: 'cabinet', component:UserPage, canActivate:[authGuard]}
 ];

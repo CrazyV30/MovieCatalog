@@ -34,17 +34,5 @@ namespace backEnd.Controllers
             if (result.Success) return Ok();
             return BadRequest(result.Errors);
         }
-        [HttpGet("{email}")]
-        public async Task<ActionResult<UserResponse>> GetUserByEmail([FromRoute] string email)
-        {
-            var user = await _userService.GetUserByEmail(email);
-            return Ok(_mapper.Map<UserResponse>(user));
-        }
-        [HttpGet("byId/{id}")]
-        public async Task<ActionResult<UserResponse>> GetUserById([FromRoute] string id)
-        {
-            var user = await _userService.GetUserById(id);
-            return Ok(_mapper.Map<UserResponse>(user));
-        }
     }
 }

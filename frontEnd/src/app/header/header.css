@@ -1,6 +1,6 @@
 .main-header {
-  background-color: var(--bg-surface, #1e1e1e);
-  border-bottom: 1px solid var(--border-color, #333);
+  background-color: var(--bg-surface, #161618);
+  border-bottom: 1px solid var(--border-color, #2b2b31);
   position: sticky;
   top: 0;
   z-index: 1000;
@@ -9,78 +9,53 @@
 }
 
 .header-container {
-  max-width: 1200px;
+  max-width: 1360px; /* Збільшено, щоб усі 4 пункти меню адміна + пошук вільно вміщувалися в один рядок */
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
 }
 
 .logo {
   font-size: 1.3rem;
-  font-weight: bold;
+  font-weight: 800;
   color: #fff;
   text-decoration: none;
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-right: 12px; /* Чіткий відступ від пункту "Каталог" */
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .nav-links {
   display: flex;
-  gap: 20px;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .nav-links a {
-  color: var(--text-muted, #a0a0a0);
+  color: var(--text-muted, #a1a1aa);
   text-decoration: none;
+  font-size: 14.5px;
   font-weight: 500;
-  transition: color 0.2s;
+  padding: 7px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: color 0.2s, background-color 0.2s;
 }
 
-.nav-links a:hover,
+.nav-links a:hover {
+  color: #ffffff;
+  background-color: #232328;
+}
+
 .nav-links a.active {
-  color: var(--accent-primary, #bb86fc);
-}
-
-.auth-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.user-name {
-  color: var(--text-primary, #fff);
-  font-weight: 600;
-  margin-right: 8px;
-}
-
-.btn-login {
-  background: transparent;
-  color: var(--text-primary, #fff);
-  border: 1px solid var(--border-color, #444);
-  padding: 8px 16px;
-  border-radius: 6px;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.btn-register {
-  background-color: var(--accent-primary, #bb86fc);
-  color: #000;
-  padding: 8px 16px;
-  border-radius: 6px;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.btn-logout {
-  background-color: var(--accent-error, #cf6679);
-  color: #fff;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
+  color: var(--accent-primary, #d8b4fe);
+  background-color: rgba(192, 132, 252, 0.14);
   font-weight: 600;
 }
 
@@ -88,14 +63,14 @@
 .search-bar {
   display: flex;
   align-items: center;
-  background-color: #1c1c1e; 
+  background-color: #1c1c1e;
   border: 1px solid #333338;
   border-radius: 10px;
   overflow: hidden;
-  height: 42px; 
+  height: 40px;
   flex: 1;
-  max-width: 460px;
-  margin: 0 24px;
+  min-width: 240px;
+  max-width: 440px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
@@ -105,7 +80,7 @@
 
 .search-bar:focus-within {
   background-color: #222225;
-  border-color: #c084fc; 
+  border-color: #c084fc;
   box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.15);
 }
 
@@ -116,6 +91,7 @@
   height: 100%;
   background-color: #252529;
   border-right: 1px solid #333338;
+  flex-shrink: 0;
   transition: background-color 0.2s ease;
 }
 
@@ -126,7 +102,7 @@
 .select-wrapper::after {
   content: '';
   position: absolute;
-  right: 12px;
+  right: 11px;
   width: 6px;
   height: 6px;
   border-right: 2px solid #a1a1aa;
@@ -143,8 +119,9 @@
   color: #f4f4f5;
   font-size: 13.5px;
   font-weight: 500;
-  padding: 0 30px 0 14px;
+  padding: 0 28px 0 12px;
   height: 100%;
+  min-width: 105px; /* Щоб селект не стискався в нуль */
   cursor: pointer;
   outline: none;
 }
@@ -160,10 +137,10 @@
   border: none;
   color: #ffffff;
   font-size: 14px;
-  padding: 0 14px;
+  padding: 0 12px;
   height: 100%;
   outline: none;
-  min-width: 140px;
+  min-width: 110px;
 }
 
 .search-input::placeholder {
@@ -174,13 +151,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #c084fc; 
-  color: #121214; 
+  background-color: #c084fc;
+  color: #121214;
   border: none;
-  width: 46px;
+  width: 44px;
   height: 100%;
+  flex-shrink: 0;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  transition: background-color 0.2s ease;
 }
 
 .search-btn:hover {
@@ -191,11 +169,87 @@
   background-color: #a855f7;
 }
 
-@media (max-width: 900px) {
+/* Права частина: профіль та кнопки */
+.auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Охайний клікабельний бейдж профілю */
+.auth-actions a[routerLink="/cabinet"] {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  background-color: #232328;
+  border: 1px solid #33333a;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.auth-actions a[routerLink="/cabinet"]:hover {
+  border-color: #c084fc;
+  background-color: rgba(192, 132, 252, 0.1);
+}
+
+.user-name {
+  color: var(--text-primary, #f4f4f5);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-login {
+  background: transparent;
+  color: var(--text-primary, #fff);
+  border: 1px solid var(--border-color, #444);
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.btn-register {
+  background-color: var(--accent-primary, #c084fc);
+  color: #121214;
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.btn-logout {
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-logout:hover {
+  background-color: rgba(239, 68, 68, 0.25);
+  color: #ffffff;
+}
+
+@media (max-width: 1024px) {
+  .header-container {
+    flex-wrap: wrap;
+  }
+
   .search-bar {
     order: 3;
     max-width: 100%;
     width: 100%;
-    margin: 12px 0 0 0;
   }
 }

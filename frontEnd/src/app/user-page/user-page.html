@@ -1,0 +1,358 @@
+<div class="profile-container">
+  <!-- Верхній заголовок -->
+  <div class="page-header">
+    <div>
+      <h1>Особистий кабінет</h1>
+      <p class="subtitle">Ваш профіль, налаштування безпеки та вподобання</p>
+    </div>
+  </div>
+
+  <!-- Сповіщення -->
+  @if (statusMessage()) {
+    <div class="alert alert-success">
+      <span>✔ {{ statusMessage() }}</span>
+      <button type="button" class="btn-close-alert" (click)="statusMessage.set(null)">✕</button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-error">
+      <span>⚠ {{ errorMessage() }}</span>
+      <button type="button" class="btn-close-alert" (click)="errorMessage.set(null)">✕</button>
+    </div>
+  }
+
+  <!-- ========================================================= -->
+  <!-- 1. ОСОБИСТИЙ ПРОФІЛЬ                                      -->
+  <!-- ========================================================= -->
+  @if (isLoadingProfile()) {
+    <div class="state-box">
+      <div class="spinner"></div>
+      <p>Завантаження профілю...</p>
+    </div>
+  } @else if (currentProfile(); as profile) {
+    <div class="profile-layout">
+      <!-- Головна картка профілю з банером -->
+      <div class="card profile-hero-card">
+        <div class="hero-banner"></div>
+
+        <div class="hero-content">
+          <div class="avatar-ring">
+            <div class="avatar-circle">
+              {{ profile.userName.charAt(0).toUpperCase() }}
+            </div>
+          </div>
+
+          <div class="hero-main-info">
+            <div class="name-role-row">
+              <h2>{{ profile.userName }}</h2>
+              @for (r of getUserRoles(profile); track r) {
+                <span class="role-badge" [class.role-admin]="r === 'Admin'">
+                  {{ r }}
+                </span>
+              }
+            </div>
+            <p class="user-email">{{ profile.email }}</p>
+          </div>
+
+          <!-- Кнопки відкриття форм -->
+          <div class="hero-actions">
+            <button
+              type="button"
+              class="btn btn-primary"
+              [class.btn-active-outline]="isEditingProfile()"
+              (click)="isEditingProfile() ? cancelEditProfile() : openEditProfile()">
+              {{ isEditingProfile() ? '✕ Закрити редагування' : '✎ Редагувати профіль' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [class.btn-active-outline]="isChangingPasswordForm()"
+              (click)="isChangingPasswordForm() ? cancelChangePassword() : openChangePassword()">
+              {{ isChangingPasswordForm() ? '✕ Скасувати' : '🔒 Змінити пароль' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Плитки з деталями користувача (без ID) -->
+        <div class="meta-tiles">
+          <div class="meta-tile">
+            <span class="tile-icon">📍</span>
+            <div>
+              <span class="tile-label">Місто</span>
+              <span class="tile-value">{{ profile.city || 'Не вказано' }}</span>
+            </div>
+          </div>
+
+          <div class="meta-tile">
+            <span class="tile-icon">🎬</span>
+            <div>
+              <span class="tile-label">Улюблений жанр</span>
+              <span class="tile-value">{{ profile.favoriteGenre || 'Не вказано' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Форма редагування (відкривається лише після натискання кнопки) -->
+      @if (isEditingProfile()) {
+        <div class="card action-form-card fade-in">
+          <div class="card-header-row">
+            <h3>✎ Редагування особистих даних</h3>
+            <button type="button" class="btn-icon-close" (click)="cancelEditProfile()">✕</button>
+          </div>
+
+          <form #editForm="ngForm" (ngSubmit)="updateProfile(editForm)" class="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="userName">Ім'я користувача (Username):</label>
+                <input id="userName" type="text" name="UserName" [(ngModel)]="editModel.UserName" required />
+              </div>
+
+              <div class="form-group">
+                <label for="city">Місто:</label>
+                <input id="city" type="text" name="City" [(ngModel)]="editModel.City" required />
+              </div>
+
+              <div class="form-group">
+                <label for="favoriteGenre">Улюблений жанр:</label>
+                <input id="favoriteGenre" type="text" name="FavoriteGenre" [(ngModel)]="editModel.FavoriteGenre" required />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" (click)="cancelEditProfile()">
+                Скасувати
+              </button>
+              <button type="submit" class="btn btn-primary" [disabled]="editForm.invalid || isUpdatingProfile()">
+                {{ isUpdatingProfile() ? 'Збереження...' : 'Зберегти зміни' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+      <!-- Форма зміни пароля (відкривається лише після натискання кнопки) -->
+      @if (isChangingPasswordForm()) {
+        <div class="card action-form-card fade-in">
+          <div class="card-header-row">
+            <h3>🔒 Зміна пароля</h3>
+            <button type="button" class="btn-icon-close" (click)="cancelChangePassword()">✕</button>
+          </div>
+
+          <form #passForm="ngForm" (ngSubmit)="changePassword(passForm)" class="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="currentPassword">Поточний пароль:</label>
+                <input
+                  id="currentPassword"
+                  type="password"
+                  name="CurrentPassword"
+                  [(ngModel)]="passwordModel.CurrentPassword"
+                  placeholder="••••••••"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="newPassword">Новий пароль:</label>
+                <input
+                  id="newPassword"
+                  type="password"
+                  name="NewPassword"
+                  [(ngModel)]="passwordModel.NewPassword"
+                  placeholder="••••••••"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="confirmPassword">Підтвердження нового пароля:</label>
+                <input
+                  id="confirmPassword"
+                  type="password"
+                  name="ConfirmPassword"
+                  [(ngModel)]="passwordModel.ConfirmPassword"
+                  placeholder="••••••••"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" (click)="cancelChangePassword()">
+                Скасувати
+              </button>
+              <button type="submit" class="btn btn-primary" [disabled]="passForm.invalid || isChangingPassword()">
+                {{ isChangingPassword() ? 'Оновлення...' : 'Оновити пароль' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ========================================================= -->
+  <!-- 2. ПАНЕЛЬ АДМІНІСТРАТОРА (Тільки для ролі Admin)          -->
+  <!-- ========================================================= -->
+  @if (authService.isAdmin()) {
+    <div class="admin-section">
+      <div class="section-header">
+        <div>
+          <h2>Керування користувачами</h2>
+          <p class="subtitle">Пошук акаунтів, перегляд профілів та призначення ролей</p>
+        </div>
+        <span class="admin-badge">🛡 Admin Panel</span>
+      </div>
+
+      <!-- Пошук в один рівень -->
+      <div class="card search-bar-card">
+        <div class="search-inputs">
+          <div class="form-group">
+            <label for="searchName">Пошук за ім'ям:</label>
+            <input
+              id="searchName"
+              type="text"
+              placeholder="Наприклад: NeCo"
+              [ngModel]="searchName()"
+              (ngModelChange)="searchName.set($event)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="searchEmail">Пошук за Email:</label>
+            <input
+              id="searchEmail"
+              type="text"
+              placeholder="Наприклад: user@gmail.com"
+              [ngModel]="searchEmail()"
+              (ngModelChange)="searchEmail.set($event)"
+            />
+          </div>
+
+          <div class="search-buttons">
+            <button type="button" class="btn btn-primary" (click)="searchUsers()">🔍 Знайти</button>
+            <button type="button" class="btn btn-secondary" (click)="resetSearch()">Скинути</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-workspace">
+        <!-- Таблиця користувачів -->
+        <div class="card users-table-card">
+          @if (isLoadingUsers()) {
+            <p class="muted-text">Завантаження списку користувачів...</p>
+          } @else if (usersList().length === 0) {
+            <p class="muted-text">Користувачів не знайдено.</p>
+          } @else {
+            <div class="table-wrapper">
+              <table class="users-table">
+                <thead>
+                  <tr>
+                    <th>Користувач</th>
+                    <th>Email</th>
+                    <th>Ролі</th>
+                    <th class="text-right">Дії</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (u of usersList(); track u.id) {
+                    <tr [class.selected-row]="selectedUser()?.id === u.id">
+                      <td>
+                        <div class="table-user-cell">
+                          <span class="mini-avatar">{{ u.userName.charAt(0).toUpperCase() }}</span>
+                          <strong>{{ u.userName }}</strong>
+                        </div>
+                      </td>
+                      <td class="muted-cell">{{ u.email }}</td>
+                      <td>
+                        <div class="table-roles">
+                          @for (r of getUserRoles(u); track r) {
+                            <span class="role-badge small" [class.role-admin]="r === 'Admin'">{{ r }}</span>
+                          }
+                        </div>
+                      </td>
+                      <td class="text-right">
+                        <button type="button" class="btn btn-small" (click)="viewUserDetails(u.id)">
+                          Деталі →
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+
+        <!-- Деталі обраного користувача та керування ролями (без ID) -->
+        <div class="card user-inspector-card">
+          <h3>Інспектор користувача</h3>
+
+          @if (selectedUser(); as target) {
+            <div class="inspector-details">
+              <div class="inspector-row">
+                <span class="inspector-label">Ім'я:</span>
+                <strong>{{ target.userName }}</strong>
+              </div>
+              <div class="inspector-row">
+                <span class="inspector-label">Email:</span>
+                <span>{{ target.email }}</span>
+              </div>
+              <div class="inspector-row">
+                <span class="inspector-label">Місто:</span>
+                <span>{{ target.city || '—' }}</span>
+              </div>
+              <div class="inspector-row">
+                <span class="inspector-label">Жанр:</span>
+                <span>{{ target.favoriteGenre || '—' }}</span>
+              </div>
+
+              <div class="inspector-roles">
+                <span class="inspector-label">Поточні ролі:</span>
+                <div class="roles-list">
+                  @for (r of getUserRoles(target); track r) {
+                    <span class="role-badge" [class.role-admin]="r === 'Admin'">
+                      {{ r }}
+                      <button
+                        type="button"
+                        class="btn-remove-role"
+                        [title]="'Видалити роль ' + r"
+                        (click)="removeRole(r)">
+                        ✕
+                      </button>
+                    </span>
+                  } @empty {
+                    <span class="muted-text">Немає ролей</span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Призначення / видалення обраної ролі -->
+            <div class="role-manager">
+              <label for="roleSelect">Керування ролями для <strong>{{ target.userName }}</strong>:</label>
+              <div class="role-controls">
+                <select id="roleSelect" [ngModel]="roleInput()" (ngModelChange)="roleInput.set($event)">
+                  <option value="Admin">Admin</option>
+                  <option value="User">User</option>
+                </select>
+
+                <button type="button" class="btn btn-approve" (click)="assignRole()">
+                  + Призначити
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="empty-inspector">
+              <span class="empty-icon">👤</span>
+              <p>Оберіть користувача зі списку зліва, натиснувши «Деталі», щоб переглянути його дані та керувати ролями.</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

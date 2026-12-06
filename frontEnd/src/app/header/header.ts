@@ -12,7 +12,7 @@ import { AuthService } from '../Services/auth-service';
 export class Header {
   authService = inject(AuthService);
   router = inject(Router);
-  selectedCategory:string='';
+  selectedCategory:string='title';
   searchQuery:string = '';
 
   getPlaceholder(): string {

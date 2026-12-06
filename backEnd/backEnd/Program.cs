@@ -66,6 +66,8 @@ namespace backEnd
             builder.Services.AddValidatorsFromAssemblyContaining<CommentRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<SessionRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<FilterValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<UpdateUserRequestValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<ChangePasswordRequestValidator>();
 
             builder.Services.AddAuthentication(options =>
             {

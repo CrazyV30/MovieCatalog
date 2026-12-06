@@ -42,7 +42,7 @@
     </form>
     <div class="auth-actions">
       @if (authService.currentUser(); as user) {
-        <span class="user-name">👤 {{ user.username }}</span>
+        <a routerLink="/cabinet"><span class="user-name">👤 {{ user.username }}</span></a>
         <button type="button" class="btn btn-logout" (click)="authService.logout()">
           Вийти
         </button>
