@@ -33,7 +33,7 @@ export class FormPage {
 
     this.authService.login(form.value).subscribe({
       next: (response) => {
-        console.log('Login successful:', response);
+        console.log('Login successful!');
         this.toastr.success('Login successful!', 'Success');
         this.router.navigate(['/']);
       },
