@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using backEnd.Contracts.User;
+using backEnd.Validators;
 using Bll.DTOs;
 using Bll.Services;
 using FluentValidation;
@@ -33,6 +34,23 @@ namespace backEnd.Controllers
             var result = await _userService.RegisterUserAsync(_mapper.Map<UserRegisterDTO>(userRegister));
             if (result.Success) return Ok();
             return BadRequest(result.Errors);
+        }
+        [HttpPost("RefreshToken")]
+        public async Task<ActionResult<LoginResponse>> RefreshToken([FromBody] RefreshTokenRequest request)
+        {
+            var res = new RefreshTokenRequestValidator().Validate(request);
+            if (!res.IsValid) return BadRequest(res.Errors);
+            var loginResponse = await _userService.RefreshTokenAsync(request.RefreshToken);
+            if (loginResponse == null) return Unauthorized();
+            return Ok(_mapper.Map<LoginResponse>(loginResponse));
+        }
+        [HttpPost("Logout")]
+        public async Task<ActionResult> Logout([FromBody] RefreshTokenRequest request)
+        {
+            var res = new RefreshTokenRequestValidator().Validate(request);
+            if (!res.IsValid) return BadRequest(res.Errors);
+            await _userService.LogoutAsync(request.RefreshToken);
+            return Ok();
         }
     }
 }

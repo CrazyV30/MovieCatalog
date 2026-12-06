@@ -19,6 +19,7 @@ namespace backEnd.MapperProfile
             CreateMap<IdentityRegisterRequest, UserRegisterDTO>().ReverseMap();
             CreateMap<IdentityLoginRequest, UserLoginDTO>().ReverseMap();
             CreateMap<ChangePasswordRequest, ChangePasswordDto>();
+            CreateMap<LoginResponse, LoginResponceDto>().ReverseMap();
             //Movie
             CreateMap<MovieDTO, MovieResponse>().ReverseMap();
             CreateMap<MovieDTO, CreateMovieRequest>().ReverseMap();

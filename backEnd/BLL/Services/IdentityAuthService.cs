@@ -7,10 +7,12 @@ using BLL.Services;
 using BLL.DTOs;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using DLL.Repository;
 
 namespace Bll.Services
 {
-    public class IdentityAuthService(UserManager<User> _userManager,SignInManager<User> _signInManager, JwtTokenService _jwtTokenService, IMapper _mapper, RoleManager<IdentityRole> _roleManager)
+    public class IdentityAuthService(UserManager<User> _userManager,SignInManager<User> _signInManager, JwtTokenService _jwtTokenService, IMapper _mapper, RoleManager<IdentityRole> _roleManager,
+        IRefreshTokenRepository _refreshTokenRepository)
     {
         public async Task<RegistrationResult> RegisterUserAsync(UserRegisterDTO userRegisterDTO)
         {
@@ -36,7 +38,66 @@ namespace Bll.Services
 
             var user = await _userManager.FindByEmailAsync(loginDTO.Email);
             var roles = await _userManager.GetRolesAsync(user!);
-            return _jwtTokenService.CreateToken(_mapper.Map<UserDTO>(user), roles);
+            return await CreateSessionAsync(user!);
+        }
+        private async Task<LoginResponceDto> CreateSessionAsync(User user)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            var responce = _jwtTokenService.CreateToken(_mapper.Map<UserDTO>(user), roles);
+            var refreshToken = _jwtTokenService.GenerateRefreshToken();
+            var session = new RefreshToken()
+            {
+                TokenHash = _jwtTokenService.HashRefreshToken(refreshToken),
+                CreatedAtUtc = DateTime.UtcNow,
+                ExpiresAtUtc = DateTime.UtcNow.AddDays(7),
+                SecurityStamp = await _userManager.GetSecurityStampAsync(user),
+                UserId = user.Id
+            };
+            await _refreshTokenRepository.AddAsync(session);
+            responce.RefreshToken = refreshToken;
+            responce.RefreshTokenExpiresAtUtc = session.ExpiresAtUtc;
+            return responce;
+        }
+        public async Task<LoginResponceDto> RefreshTokenAsync(string refreshToken)
+        {
+            var tokenHash = _jwtTokenService.HashRefreshToken(refreshToken);
+            var session = await _refreshTokenRepository.GetByHashAsync(tokenHash);
+            if (session == null || session.RevokeAtUtc != null || session.ExpiresAtUtc <= DateTime.UtcNow)
+            {
+                return null;
+            }
+            var user = await _userManager.FindByIdAsync(session.UserId);
+            if (user == null)
+            {
+                return null;
+            }
+            var stamp = await _userManager.GetSecurityStampAsync(user);
+            if (stamp != session.SecurityStamp)
+            {
+                return null;
+            }
+            if (await _userManager.IsLockedOutAsync(user))
+            {
+                return null;
+            }
+            if (!await _signInManager.CanSignInAsync(user))
+            {
+                return null;
+            }
+            var newRefreshToken = _jwtTokenService.GenerateRefreshToken();
+            var newRefreshTokenHash = _jwtTokenService.HashRefreshToken(newRefreshToken);
+            var rotated = await _refreshTokenRepository.RotateToken(tokenHash, newRefreshTokenHash);
+            if (!rotated)
+            {
+                return null;
+            }
+            return await CreateSessionAsync(user);
+        }
+
+        public async Task LogoutAsync(string token)
+        {
+            var tokenHash = _jwtTokenService.HashRefreshToken(token);
+            await _refreshTokenRepository.RevokeAsync(tokenHash);
         }
         public async Task<UserDTO?> GetUserById(string userId)
         {

@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace BLL.Services
@@ -41,6 +42,24 @@ namespace BLL.Services
             var tokenString = new JwtSecurityTokenHandler().WriteToken(token);
 
             return new LoginResponceDto{ AccessToken = tokenString, ExpiresAtUtc = expires};
+        }
+        public string GenerateRefreshToken()
+        {
+            var randomNumber = new byte[32];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(randomNumber);
+                return Convert.ToHexString(randomNumber);
+            }
+        }
+        public string HashRefreshToken(string refreshToken)
+        {
+            using (var sha256 = SHA256.Create())
+            {
+                var bytes = Encoding.UTF8.GetBytes(refreshToken);
+                var hash = sha256.ComputeHash(bytes);
+                return Convert.ToHexString(hash);
+            }
         }
     }
 }

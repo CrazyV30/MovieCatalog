@@ -57,7 +57,7 @@ namespace backEnd
             builder.Services.AddTransient<MovieRepository>();
             builder.Services.AddTransient<CommentRepository>();
             builder.Services.AddTransient<SessionRepository>();
-
+            builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
             builder.Services.AddValidatorsFromAssemblyContaining<MovieRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<MovieUpdateRequestValidator>();
@@ -68,6 +68,7 @@ namespace backEnd
             builder.Services.AddValidatorsFromAssemblyContaining<FilterValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<UpdateUserRequestValidator>();
             builder.Services.AddValidatorsFromAssemblyContaining<ChangePasswordRequestValidator>();
+            builder.Services.AddValidatorsFromAssemblyContaining<RefreshTokenRequestValidator>();
 
             builder.Services.AddAuthentication(options =>
             {
