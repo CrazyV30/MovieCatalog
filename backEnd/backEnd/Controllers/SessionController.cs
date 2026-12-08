@@ -26,8 +26,10 @@ namespace backEnd.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<SessionResponse>> GetSessionById([FromRoute] int id) {
-            if (!(await _sessionService.ExistId(id))) return NotFound("Session is not found");
-            return Ok(_mapper.Map<SessionResponse>(await _sessionService.GetById(id))); 
+            //if (!(await _sessionService.ExistId(id))) 
+            var movie = await _sessionService.GetById(id);
+            if (movie == null) return NotFound("Session is not found");
+            return Ok(_mapper.Map<SessionResponse>(movie)); 
         }
 
         [HttpPost]
